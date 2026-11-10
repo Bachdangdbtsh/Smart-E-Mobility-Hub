@@ -1,0 +1,14 @@
+import type { Vehicle, VehicleStatus } from '../types/models';
+
+const hubIds = ['metro', 'bach-khoa', 'ktx-a', 'thu-vien', 'khtn', 'ktx-b'];
+const batteries = [100, 86, 72, 58, 45, 28, 19, 64, 91, 34, 78, 52, 22, 15, 88, 67, 49, 31, 95, 56, 75, 41, 26, 83];
+const statuses: VehicleStatus[] = ['AVAILABLE', 'AVAILABLE', 'AVAILABLE', 'AVAILABLE', 'MAINTENANCE', 'CHARGING'];
+
+export const demoVehicles: Vehicle[] = batteries.map((batteryPercent, index) => ({
+  id: `vehicle-${index + 1}`,
+  code: `${index % 2 === 0 ? 'EB' : 'ES'}-${String(index + 1).padStart(3, '0')}`,
+  type: index % 2 === 0 ? 'E_BIKE' : 'E_SCOOTER',
+  batteryPercent,
+  status: statuses[index % statuses.length],
+  currentHubId: hubIds[index % hubIds.length],
+}));

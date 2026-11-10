@@ -1,0 +1,48 @@
+import { demoHubs, demoParkingUsage } from '../data/demoHubs';
+import { demoVehicles } from '../data/demoVehicles';
+import { demoPorts } from '../data/demoPorts';
+import { demoUsers } from '../data/demoUsers';
+import type { AppState } from '../types/models';
+
+export const SCHEMA_VERSION = 2;
+export const APP_STORAGE_KEY = 'smart-hub-mvp:v2';
+
+export function createInitialState(): AppState {
+  return structuredClone({
+    schemaVersion: SCHEMA_VERSION,
+    hubs: demoHubs,
+    vehicles: demoVehicles,
+    chargingPorts: demoPorts,
+    rentals: [],
+    chargingSessions: [],
+    parkingUsageByHub: demoParkingUsage,
+    demoUsers,
+  });
+}
+
+export function loadAppState(storage: Storage = localStorage): { state: AppState; recovered: boolean } {
+  const raw = storage.getItem(APP_STORAGE_KEY);
+  if (raw === null) return { state: createInitialState(), recovered: false };
+  try {
+    const value: unknown = JSON.parse(raw);
+    if (!isAppState(value)) throw new Error('Invalid saved state');
+    return { state: value, recovered: false };
+  } catch {
+    storage.removeItem(APP_STORAGE_KEY);
+    return { state: createInitialState(), recovered: true };
+  }
+}
+
+function isAppState(value: unknown): value is AppState {
+  if (typeof value !== 'object' || value === null) return false;
+  const state = value as Partial<AppState>;
+  return state.schemaVersion === SCHEMA_VERSION
+    && Array.isArray(state.hubs) && Array.isArray(state.vehicles)
+    && Array.isArray(state.chargingPorts) && Array.isArray(state.rentals)
+    && Array.isArray(state.chargingSessions) && Array.isArray(state.demoUsers)
+    && typeof state.parkingUsageByHub === 'object' && state.parkingUsageByHub !== null;
+}
+
+export function saveAppState(state: AppState, storage: Storage = localStorage): void {
+  storage.setItem(APP_STORAGE_KEY, JSON.stringify(state));
+}
