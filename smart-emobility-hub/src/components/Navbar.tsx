@@ -32,7 +32,8 @@ export default function Navbar() {
           </> 
           : 
           <>
-            <NavLink to="/" end>Tìm Hub</NavLink>
+            <NavLink to="/" end>Trang chủ</NavLink>
+            <NavLink to="/hubs" end>Tìm Hub</NavLink>
             <NavLink to="/routes">Lộ trình</NavLink>
             {session && 
             <>

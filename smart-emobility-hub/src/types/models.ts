@@ -4,7 +4,7 @@ export type RentalStatus = 'RESERVED' | 'ACTIVE' | 'COMPLETED' | 'CANCELLED' | '
 export type ChargingPortStatus = 'AVAILABLE' | 'RESERVED' | 'CHARGING' | 'OUT_OF_SERVICE';
 export type ChargingStatus = 'RESERVED' | 'CHARGING' | 'COMPLETED' | 'CANCELLED';
 
-export interface Hub { id: string; name: string; description: string; mapX: number; mapY: number; totalParkingSlots: number; status: 'ACTIVE' | 'INACTIVE' }
+export interface Hub { id: string; name: string; description: string; mapX: number; mapY: number; lat?: number; lng?: number; totalParkingSlots: number; status: 'ACTIVE' | 'INACTIVE' }
 export interface Vehicle { id: string; code: string; type: 'E_BIKE' | 'E_SCOOTER'; batteryPercent: number; status: VehicleStatus; currentHubId: string | null }
 export interface ChargingPort { id: string; hubId: string; code: string; type: 'STANDARD' | 'FAST'; status: ChargingPortStatus }
 export interface Rental { id: string; userId: string; vehicleId: string; pickupHubId: string; returnHubId: string; status: RentalStatus; reservedAt: string; expiresAt: string; pickedUpAt?: string; returnedAt?: string; batteryAtPickup?: number; batteryAtReturn?: number; conditionNote?: string; pickupPasscode: string; failedPasscodeAttempts: number; unlockBlocked: boolean; unlockedAt?: string }

@@ -1,4 +1,4 @@
-# Smart E-Mobility Hub — Phase 1
+# Smart E-Mobility Hub — Phase 2
 
 Prototype frontend-only theo [đặc tả MVP](../SMART_EMOBILITY_HUB_MVP_SPEC_CI_UPDATED.md). Không có backend, database, OAuth hoặc kết nối xe/trạm sạc thật. Tất cả số liệu Hub, xe, pin, cổng sạc và vị trí đều là dữ liệu minh họa.
 
@@ -11,7 +11,15 @@ npm ci
 npm run dev
 ```
 
-Mở URL Vite in ra (mặc định `http://localhost:5173`). Phase 1 có trang chủ minh họa, form đăng nhập, chọn tài khoản Google giả lập, phân quyền route, đăng xuất và khôi phục seed. Các trang lộ trình, Hub chi tiết, thuê xe, sạc và cảnh báo hiện là màn hình ghi rõ phase dự kiến; nghiệp vụ của chúng chưa được triển khai.
+Mở URL Vite in ra (mặc định `http://localhost:5173`). Phase 1 cung cấp đăng nhập demo, phân quyền, đăng xuất và khôi phục seed. Phase 2 hiển thị 12 Hub trên bản đồ Leaflet/OpenStreetMap, hỗ trợ tìm kiếm/lọc Hub, trang chi tiết với ba tab Phương tiện/Chỗ đỗ/Cổng sạc. Tọa độ GPS của các Hub là dữ liệu được cung cấp cho bản demo; cần kiểm tra lại vị trí trước khi dùng để dẫn đường thực tế.
+
+Trang tìm Hub hiển thị các Hub có tọa độ trên bản đồ Leaflet/OpenStreetMap bằng logo `public/logo_Emobility_Hub.png`. Chọn marker hoặc thẻ Hub để xem vị trí và thông tin trạm; nút **Chỉ đường ngay!** dẫn đến `/routes?to=<hub-id>`. Tìm kiếm và bộ lọc cũng cập nhật marker. Trang lộ trình dùng cùng bản đồ: bước 1 chọn vị trí hiện tại bằng cách chạm bản đồ, chọn marker hoặc dùng vị trí thiết bị; bước 2 chọn Hub đích (có thể bỏ qua) và bấm **Chỉ đường**. Ứng dụng gợi ý Hub gần nhất theo đường chim bay, vẽ chặng đi bộ từ vị trí đến Hub đó rồi vẽ chặng từ Hub đó đến Hub đích nếu đã chọn. Mỗi chặng có quãng đường, thời gian và tên từng đoạn đường lấy từ dịch vụ định tuyến OpenStreetMap/OSRM công khai. Dịch vụ chọn tuyến nhanh nhất theo cấu hình đi bộ, không bảo đảm tối thiểu hóa quãng đường; tên đường trống được hiển thị là “Lối đi chưa có tên”.
+
+Ứng dụng dùng tile công khai từ `tile.openstreetmap.org` và dịch vụ định tuyến demo từ `routing.openstreetmap.de` để thử nghiệm. Dịch vụ demo giới hạn tối đa một yêu cầu mỗi giây, không có SLA. Khi triển khai quy mô lớn, cần chọn dịch vụ tile/định tuyến phù hợp với lưu lượng và tuân thủ chính sách sử dụng của nhà cung cấp.
+
+Trang chi tiết Hub vẫn có liên kết Google Maps ngoài ứng dụng với Hub làm điểm đến. Liên kết Google Maps URLs không cần API key và không làm thay đổi bản đồ Leaflet trong trang tìm Hub/lộ trình.
+
+Trang chủ `/` giữ lại menu ảnh động của Phase 1 với 5 ảnh trong `public/`. Để thử Phase 2, mở `/hubs`, tìm hoặc lọc Hub, chọn **Chỉ đường ngay!** trên thẻ Hub, chọn vị trí hiện tại và bấm **Chỉ đường**. Các nút đặt xe và đăng ký sạc dẫn đến màn hình giữ chỗ của Phase 3/4; chúng chưa tạo giao dịch.
 
 ## Tài khoản minh họa
 
@@ -41,7 +49,6 @@ Coverage xuất trong `coverage/` (mở `coverage/index.html` để xem). Phase 
 
 ## Phạm vi tiếp theo
 
-- Phase 2: sơ đồ campus, lọc Hub, chi tiết Hub, Dijkstra.
 - Phase 3: đặt, nhận, trả xe và passcode 5 chữ số.
 - Phase 4: phiên sạc mô phỏng.
 - Phase 5: cảnh báo quá tải và hoàn thiện kiểm thử.

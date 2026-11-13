@@ -26,7 +26,21 @@ export function loadAppState(storage: Storage = localStorage): { state: AppState
   try {
     const value: unknown = JSON.parse(raw);
     if (!isAppState(value)) throw new Error('Invalid saved state');
-    return { state: value, recovered: false };
+    // Keep saved Hub data while adding locations introduced by newer demo seeds.
+    const hubs: AppState['hubs'] = value.hubs.map(hub => {
+      const seed = demoHubs.find(item => item.id === hub.id);
+      return { ...hub, lat: seed?.lat ?? hub.lat, lng: seed?.lng ?? hub.lng };
+    });
+    const savedIds = new Set(hubs.map(hub => hub.id));
+    hubs.push(...demoHubs.filter(hub => !savedIds.has(hub.id)));
+    return {
+      state: {
+        ...value,
+        hubs,
+        parkingUsageByHub: { ...demoParkingUsage, ...value.parkingUsageByHub },
+      },
+      recovered: false,
+    };
   } catch {
     storage.removeItem(APP_STORAGE_KEY);
     return { state: createInitialState(), recovered: true };
