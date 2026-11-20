@@ -12,6 +12,7 @@ type HubSummary = ReturnType<typeof getHubSummary>;
 type Props = {
   hubs: HubSummary[];
   selectedHubId?: string;
+  alertHubIds?: ReadonlySet<string>;
   onSelectHub?: (hubId: string) => void;
   currentPosition?: MapPoint | null;
   approachCoordinates?: L.LatLngTuple[];
@@ -21,7 +22,7 @@ type Props = {
 
 const DEFAULT_CENTER: L.LatLngTuple = [10.875248, 106.800539];
 const TILE_URL = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
-const ICON_URL = `${import.meta.env.BASE_URL}logo_Emobility_Hub.png`;
+const ICON_URL = `${import.meta.env.BASE_URL}new_logo.png`;
 
 function MapViewport({ hubs, selectedHubId, currentPosition, approachCoordinates, routeCoordinates }: Pick<Props, 'hubs' | 'selectedHubId' | 'currentPosition' | 'approachCoordinates' | 'routeCoordinates'>) {
   const map = useMap();
@@ -65,7 +66,7 @@ function MapClickHandler({ onMapClick }: Pick<Props, 'onMapClick'>) {
   return null;
 }
 
-function HubMarker({ summary, selected, onSelectHub }: { summary: HubSummary; selected: boolean; onSelectHub?: Props['onSelectHub'] }) {
+function HubMarker({ summary, selected, overloaded, onSelectHub }: { summary: HubSummary; selected: boolean; overloaded: boolean; onSelectHub?: Props['onSelectHub'] }) {
   const markerRef = useRef<LeafletMarker>(null);
   const { hub } = summary;
   const icon = useMemo(() => L.icon({
@@ -73,8 +74,8 @@ function HubMarker({ summary, selected, onSelectHub }: { summary: HubSummary; se
     iconSize: selected ? [52, 52] : [44, 44],
     iconAnchor: selected ? [26, 52] : [22, 44],
     popupAnchor: selected ? [0, -52] : [0, -44],
-    className: selected ? 'hub-map-icon is-selected' : 'hub-map-icon',
-  }), [selected]);
+    className: `hub-map-icon${selected ? ' is-selected' : ''}${overloaded ? ' is-overloaded' : ''}`,
+  }), [selected, overloaded]);
 
   useEffect(() => {
     if (selected) markerRef.current?.openPopup();
@@ -86,7 +87,7 @@ function HubMarker({ summary, selected, onSelectHub }: { summary: HubSummary; se
     ref={markerRef}
     position={[hub.lat, hub.lng]}
     icon={icon}
-    title={hub.name}
+    title={overloaded ? `${hub.name} — Nguy cơ quá tải` : hub.name}
     alt={hub.name}
     eventHandlers={{ click: () => onSelectHub?.(hub.id) }}
   >
@@ -105,7 +106,7 @@ function HubMarker({ summary, selected, onSelectHub }: { summary: HubSummary; se
   </Marker>;
 }
 
-export default function CampusRealMap({ hubs, selectedHubId, onSelectHub, currentPosition, approachCoordinates, routeCoordinates, onMapClick }: Props) {
+export default function CampusRealMap({ hubs, selectedHubId, alertHubIds, onSelectHub, currentPosition, approachCoordinates, routeCoordinates, onMapClick }: Props) {
   return <div className="campus-real-map" aria-label="Bản đồ các Hub trong khu đô thị ĐHQG-HCM">
     <MapContainer center={DEFAULT_CENTER} zoom={15} scrollWheelZoom className="campus-real-map-canvas">
       <TileLayer
@@ -121,6 +122,7 @@ export default function CampusRealMap({ hubs, selectedHubId, onSelectHub, curren
         key={summary.hub.id}
         summary={summary}
         selected={summary.hub.id === selectedHubId}
+        overloaded={alertHubIds?.has(summary.hub.id) ?? false}
         onSelectHub={onSelectHub}
       />)}
     </MapContainer>

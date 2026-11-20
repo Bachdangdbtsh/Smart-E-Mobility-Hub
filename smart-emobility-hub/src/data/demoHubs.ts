@@ -113,7 +113,7 @@ export const demoHubs: Hub[] = [
 export const demoParkingUsage: Record<string, ParkingUsage> = {
   metro: { occupiedParkingSlots: 36, reservedParkingSlots: 1 },
   'bach-khoa': { occupiedParkingSlots: 10, reservedParkingSlots: 1 },
-  'ktx-a': { occupiedParkingSlots: 9, reservedParkingSlots: 0 },
+  'ktx-a': { occupiedParkingSlots: 15, reservedParkingSlots: 0 },
   'thu-vien': { occupiedParkingSlots: 12, reservedParkingSlots: 1 },
   'khtn': { occupiedParkingSlots: 10, reservedParkingSlots: 0 },
   'ktx-b': { occupiedParkingSlots: 8, reservedParkingSlots: 0 },

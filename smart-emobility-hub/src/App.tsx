@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { Link, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
-import { LockKeyhole, RotateCcw } from 'lucide-react';
+import { RotateCcw } from 'lucide-react';
 import type { Role } from './types/models';
 import { hasRole } from './services/authService';
 import { useAppStore } from './store/appStore';
@@ -15,8 +15,10 @@ import RentalDetailPage from './pages/RentalDetailPage';
 import MyActivityPage from './pages/MyActivityPage';
 import ChargingPage from './pages/ChargingPage';
 import ChargingSessionPage from './pages/ChargingSessionPage';
+import OperatorPage from './pages/OperatorPage';
 import Navbar from './components/Navbar';
 import ConfirmDialog from './components/ConfirmDialog';
+import Toast from './components/Toast';
 
 function RequireAuth({ children, roles }: { children: ReactNode; roles: readonly Role[] }) {
   const { session, validate } = useAuth();
@@ -25,10 +27,6 @@ function RequireAuth({ children, roles }: { children: ReactNode; roles: readonly
   if (!session || Date.parse(session.expiresAt) <= Date.now()) return <Navigate to={`/login?returnTo=${encodeURIComponent(location.pathname)}`} replace />;
   if (!hasRole(session.role, roles)) return <section className="card"><h1>Không có quyền truy cập</h1><p>Tài khoản hiện tại không được sử dụng chức năng này trong bản demo.</p><Link to="/">Về trang chủ</Link></section>;
   return <>{children}</>;
-}
-
-function PhasePlaceholder({ title, phase }: { title: string; phase: number }) {
-  return <section className="card placeholder"><LockKeyhole size={34} /><h1>{title}</h1><p>Chức năng này thuộc Phase {phase} theo đặc tả. Phase 3 đã triển khai đặt, nhận và trả xe; các nghiệp vụ còn lại sẽ được bổ sung ở phase sau.</p><Link className="button" to="/hubs">Về bản đồ Hub</Link></section>;
 }
 
 function AppContent() {
@@ -48,7 +46,7 @@ function AppContent() {
   const activeNotice = recoveryMessage ?? notice ?? message;
   return <div className="site-shell">
     <Navbar />
-    {activeNotice && <div role="status" className="notice"><span>{activeNotice}</span><button type="button" onClick={() => { clearRecoveryMessage(); dismissNotice(); setMessage(null); }}>Đóng</button></div>}
+    {activeNotice && <Toast message={activeNotice} onDismiss={() => { clearRecoveryMessage(); dismissNotice(); setMessage(null); }} />}
     <main className="container"><Routes>
       <Route path="/" element={<HomePage />} />
       <Route path="/hubs" element={<ExplorePage />} />
@@ -60,7 +58,7 @@ function AppContent() {
       <Route path="/my-activity" element={<RequireAuth roles={['STUDENT', 'PERSONAL_OWNER']}><MyActivityPage /></RequireAuth>} />
       <Route path="/charging" element={<RequireAuth roles={['STUDENT', 'PERSONAL_OWNER']}><ChargingPage /></RequireAuth>} />
       <Route path="/charging/:id" element={<RequireAuth roles={['STUDENT', 'PERSONAL_OWNER']}><ChargingSessionPage /></RequireAuth>} />
-      <Route path="/operator" element={<RequireAuth roles={['OPERATOR']}><PhasePlaceholder title="Bảng điều hành" phase={5} /></RequireAuth>} />
+      <Route path="/operator" element={<RequireAuth roles={['OPERATOR']}><OperatorPage /></RequireAuth>} />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes></main>
     <footer className="footer"><div className="container"><span>Dữ liệu mô phỏng phục vụ đồ án — không kết nối xe/trạm sạc thực</span><button className="reset-button" type="button" onClick={() => setResetOpen(true)}><RotateCcw size={15} /> Khôi phục dữ liệu demo</button></div></footer>

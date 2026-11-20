@@ -1,4 +1,4 @@
-# Smart E-Mobility Hub — Phase 4
+# Smart E-Mobility Hub — Phase 5
 
 Prototype frontend-only theo [đặc tả MVP](../SMART_EMOBILITY_HUB_MVP_SPEC_CI_UPDATED.md). Không có backend, database, OAuth hoặc kết nối xe/trạm sạc thật. Tất cả số liệu Hub, xe, pin, cổng sạc và vị trí đều là dữ liệu minh họa.
 
@@ -11,9 +11,9 @@ npm ci
 npm run dev
 ```
 
-Mở URL Vite in ra (mặc định `http://localhost:5173`). Phase 1 cung cấp đăng nhập demo, phân quyền, đăng xuất và khôi phục seed. Phase 2 hiển thị 12 Hub trên bản đồ Leaflet/OpenStreetMap, hỗ trợ tìm kiếm/lọc Hub, trang chi tiết với ba tab Phương tiện/Chỗ đỗ/Cổng sạc. Phase 3 bổ sung đặt, nhận, trả, hủy và tự hết hạn lượt thuê xe dùng chung. Phase 4 bổ sung đăng ký, bắt đầu, theo dõi, hoàn tất và hủy sạc mô phỏng. Tọa độ GPS của các Hub là dữ liệu được cung cấp cho bản demo; cần kiểm tra lại vị trí trước khi dùng để dẫn đường thực tế.
+Mở URL Vite in ra (mặc định `http://localhost:5173`). Phase 1 cung cấp đăng nhập demo, phân quyền, đăng xuất và khôi phục seed. Phase 2 hiển thị 12 Hub trên bản đồ Leaflet/OpenStreetMap, hỗ trợ tìm kiếm/lọc Hub, trang chi tiết với ba tab Phương tiện/Chỗ đỗ/Cổng sạc. Phase 3 bổ sung đặt, nhận, trả, hủy và tự hết hạn lượt thuê xe dùng chung. Phase 4 bổ sung đăng ký, bắt đầu, theo dõi, hoàn tất và hủy sạc mô phỏng. Phase 5 bổ sung dashboard Operator, cảnh báo quá tải cập nhật theo dữ liệu, điều phối xe mô phỏng và kiểm thử luồng vận hành. Tọa độ GPS của các Hub là dữ liệu được cung cấp cho bản demo; cần kiểm tra lại vị trí trước khi dùng để dẫn đường thực tế.
 
-Trang tìm Hub hiển thị các Hub có tọa độ trên bản đồ Leaflet/OpenStreetMap bằng logo `public/logo_Emobility_Hub.png`. Chọn marker hoặc thẻ Hub để xem vị trí và thông tin trạm; nút **Chỉ đường ngay!** dẫn đến `/routes?to=<hub-id>`. Tìm kiếm và bộ lọc cũng cập nhật marker. Trang lộ trình dùng cùng bản đồ: bước 1 chọn vị trí hiện tại bằng cách chạm bản đồ, chọn marker hoặc dùng vị trí thiết bị; bước 2 chọn Hub đích (có thể bỏ qua) và bấm **Chỉ đường**. Ứng dụng gợi ý Hub gần nhất theo đường chim bay, vẽ chặng đi bộ từ vị trí đến Hub đó rồi vẽ chặng từ Hub đó đến Hub đích nếu đã chọn. Mỗi chặng có quãng đường, thời gian và tên từng đoạn đường lấy từ dịch vụ định tuyến OpenStreetMap/OSRM công khai. Dịch vụ chọn tuyến nhanh nhất theo cấu hình đi bộ, không bảo đảm tối thiểu hóa quãng đường; tên đường trống được hiển thị là “Lối đi chưa có tên”.
+Trang tìm Hub hiển thị các Hub có tọa độ trên bản đồ Leaflet/OpenStreetMap bằng logo `public/new_logo.png`. Chọn marker hoặc thẻ Hub để xem vị trí và thông tin trạm; nút **Chỉ đường ngay!** dẫn đến `/routes?to=<hub-id>`. Tìm kiếm và bộ lọc cũng cập nhật marker. Trang lộ trình dùng cùng bản đồ: bước 1 chọn vị trí hiện tại bằng cách chạm bản đồ, chọn marker hoặc dùng vị trí thiết bị; bước 2 chọn Hub đích (có thể bỏ qua) và bấm **Chỉ đường**. Ứng dụng gợi ý Hub gần nhất theo đường chim bay, vẽ chặng đi bộ từ vị trí đến Hub đó rồi vẽ chặng từ Hub đó đến Hub đích nếu đã chọn. Mỗi chặng có quãng đường, thời gian và tên từng đoạn đường lấy từ dịch vụ định tuyến OpenStreetMap/OSRM công khai. Dịch vụ chọn tuyến nhanh nhất theo cấu hình đi bộ, không bảo đảm tối thiểu hóa quãng đường; tên đường trống được hiển thị là “Lối đi chưa có tên”.
 
 Ứng dụng dùng tile công khai từ `tile.openstreetmap.org` và dịch vụ định tuyến demo từ `routing.openstreetmap.de` để thử nghiệm. Dịch vụ demo giới hạn tối đa một yêu cầu mỗi giây, không có SLA. Khi triển khai quy mô lớn, cần chọn dịch vụ tile/định tuyến phù hợp với lưu lượng và tuân thủ chính sách sử dụng của nhà cung cấp.
 
@@ -27,6 +27,14 @@ Trang chủ `/` giữ lại menu ảnh động của Phase 1 với 5 ảnh trong
 
 Khi nhiều tab cùng origin đặt lịch, ứng dụng dùng Web Locks (nếu trình duyệt hỗ trợ), đọc lại `localStorage` ngay trong khóa rồi mới kiểm tra trùng giờ và ghi kết quả; tab đặt sau sẽ nhận lỗi và cập nhật lịch mới nhất. Khi không có Web Locks, chỉ tuần tự hóa thao tác trong cùng tab. Vì dữ liệu vẫn chỉ nằm trong trình duyệt, không có bảo đảm chống trùng lịch giữa **các thiết bị/trình duyệt khác nhau**; trường hợp đó cần backend với giao dịch/unique constraint trước khi sử dụng thực tế.
 
+## Phase 5 — cảnh báo quá tải và điều phối xe mô phỏng
+
+Đăng nhập tài khoản Operator bên dưới rồi mở `/operator`: dashboard hiển thị KPI, bản đồ Hub, danh sách cảnh báo, số chỗ đỗ/cổng sạc, bộ lọc **Chỉ hiện Hub có cảnh báo** và nút **Điều phối phương tiện**. Chọn cảnh báo hoặc tên Hub trong bảng để xem thông số Hub. Trang tìm Hub và chi tiết Hub cũng hiện badge kèm lý do cảnh báo. Tỷ lệ cảnh báo được tính từ state demo: `(đã đỗ + đã giữ) / tổng chỗ ≥ 90%` hoặc `cổng sạc trống / tổng cổng ≤ 10%`; không xét tiêu chí có mẫu số bằng 0. Khi thuê/trả xe, điều phối xe hoặc đăng ký/kết thúc sạc làm thay đổi dữ liệu, cảnh báo được tính lại ngay. Sau khi bấm **Khôi phục dữ liệu demo**, KTX Khu A có sẵn cảnh báo chỗ đỗ để trình diễn. Dữ liệu đã lưu trong trình duyệt được giữ nguyên cho tới khi người dùng chủ động khôi phục.
+
+Trong popup điều phối, chọn Hub gửi có xe khả dụng, Hub nhận còn chỗ đỗ và số xe nguyên từ 1 đến giới hạn thấp hơn giữa hai số này. Hai Hub phải khác nhau và đang hoạt động. Xe được chuyển ngay, giữ trạng thái `AVAILABLE`; số xe khả dụng được tính từ xe có pin ít nhất 20%, không lưu thành trường riêng trên Hub. Số chỗ đỗ đã dùng giảm ở Hub gửi và tăng ở Hub nhận, còn chỗ đã giữ không đổi. Cảnh báo được tính lại theo tải chỗ đỗ/cổng sạc, **không** dùng ngưỡng số xe tùy ý: việc chuyển xe có thể giải tỏa cảnh báo ở Hub gửi nhưng cũng có thể tạo cảnh báo ở Hub nhận. Sau khi xác nhận, thay đổi được ghi vào `localStorage` và tab khác cùng origin cập nhật qua sự kiện `storage`; trang khách hàng đọc cùng dữ liệu. Thử nhanh: chuyển 1 xe từ Ký túc xá Khu A sang Ga Metro ĐHQG, sau đó xem KPI, cảnh báo và trạng thái Hub.
+
+PDF mô tả hệ thống vận hành thật với cảm biến, gửi tin nhắn và điều phối xe. Prototype chỉ mô phỏng việc đổi dữ liệu trong trình duyệt; không tự nhận có IoT, thông báo ngoài ứng dụng hay điều phối phương tiện thực.
+
 ## Tài khoản minh họa
 
 | Vai trò | Email | Mật khẩu |
@@ -38,7 +46,7 @@ Khi nhiều tab cùng origin đặt lịch, ứng dụng dùng Web Locks (nếu 
 
 Email/mật khẩu so khớp với seed trong TypeScript, không phải xác thực thật. Google mô phỏng cho chọn các email đã định sẵn. Email đã tồn tại giữ nguyên role và trạng thái; email mới chỉ được tạo thành Sinh viên nếu domain khớp danh sách minh họa trong `src/data/demoGoogleAccounts.ts`. Danh sách này cần đối chiếu trước khi dùng ngoài demo.
 
-Phiên mặc định kéo dài 2 giờ và nằm trong `sessionStorage`; chọn **Ghi nhớ đăng nhập** tạo phiên 7 ngày trong `localStorage`. Cả hai được kiểm tra thời hạn khi tải trang và chuyển route. Đăng xuất chỉ xóa phiên, giữ dữ liệu giao dịch. Dữ liệu ứng dụng lưu tại key `smart-hub-mvp:v2` và có thể khôi phục từ seed bằng nút ở chân trang sau xác nhận. Prototype không bảo đảm đồng bộ giữa nhiều tab hoặc thiết bị và không bảo vệ khỏi việc sửa localStorage.
+Phiên mặc định kéo dài 2 giờ và nằm trong `sessionStorage`; chọn **Ghi nhớ đăng nhập** tạo phiên 7 ngày trong `localStorage`. Cả hai được kiểm tra thời hạn khi tải trang và chuyển route. Đăng xuất chỉ xóa phiên, giữ dữ liệu giao dịch. Dữ liệu ứng dụng lưu tại key `smart-hub-mvp:v2` và có thể khôi phục từ seed bằng nút ở chân trang sau xác nhận. Các tab cùng origin nhận thay đổi qua sự kiện `storage`, nhưng prototype không bảo đảm giao dịch đồng thời hoặc đồng bộ giữa thiết bị/trình duyệt khác nhau và không bảo vệ khỏi việc sửa `localStorage`.
 
 ## Kiểm tra cục bộ và CI
 
@@ -51,8 +59,4 @@ npm run test:coverage
 npm run build
 ```
 
-Coverage xuất trong `coverage/` (mở `coverage/index.html` để xem). Phase 1 chỉ theo dõi coverage, chưa đặt ngưỡng chặn. `eslint.config.js` bật ESLint, React Hooks và SonarJS để kiểm tra code smell. Workflow `.github/workflows/ci.yml` chạy `npm ci`, lint, typecheck, unit test, integration test và build khi push hoặc mở PR vào `main`. Nếu job đỏ, mở log của bước lỗi trong GitHub Actions, chạy lại đúng lệnh ở trên trên máy, sửa lỗi rồi push lại. Workflow chưa tự deploy và không cần secret. Trạng thái GitHub Actions chỉ có thể xác nhận sau khi đẩy mã lên GitHub.
-
-## Phạm vi tiếp theo
-
-- Phase 5: cảnh báo quá tải và hoàn thiện kiểm thử.
+Coverage xuất trong `coverage/` (mở `coverage/index.html` để xem); hiện chỉ theo dõi, chưa đặt ngưỡng chặn. `eslint.config.js` bật ESLint, React Hooks và SonarJS để kiểm tra code smell. Workflow `.github/workflows/ci.yml` chạy `npm ci`, lint, typecheck, unit test, integration test và build khi push hoặc mở PR vào `main`. Nếu job đỏ, mở log của bước lỗi trong GitHub Actions, chạy lại đúng lệnh ở trên trên máy, sửa lỗi rồi push lại. Workflow chưa tự deploy và không cần secret. Trạng thái GitHub Actions chỉ có thể xác nhận sau khi đẩy mã lên GitHub.
