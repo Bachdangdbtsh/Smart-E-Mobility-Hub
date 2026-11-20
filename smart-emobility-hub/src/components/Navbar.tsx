@@ -12,7 +12,7 @@ export default function Navbar() {
   const { state } = useAppStore();
   const [confirmOpen, setConfirmOpen] = useState(false);
   const navigate = useNavigate();
-  const hasOpenActivity = !!session && (state.rentals.some(rental => rental.userId === session.userId && ['RESERVED', 'ACTIVE'].includes(rental.status)) || state.chargingSessions.some(charging => charging.userId === session.userId && ['RESERVED', 'CHARGING'].includes(charging.status)));
+  const hasOpenActivity = !!session && (state.rentals.some(rental => rental.userId === session.userId && ['RESERVED', 'ACTIVE'].includes(rental.status)) || state.chargingSessions.some(charging => charging.userId === session.userId && ['SCHEDULED', 'RESERVED', 'CHARGING'].includes(charging.status)));
   const confirmLogout = () => { logout(); setConfirmOpen(false); navigate('/login'); };
   return <>
     <header className="navbar">

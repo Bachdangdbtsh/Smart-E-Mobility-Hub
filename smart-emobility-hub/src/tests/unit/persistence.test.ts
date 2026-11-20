@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { demoHubs } from '../../data/demoHubs';
+import { demoPorts } from '../../data/demoPorts';
 import { APP_STORAGE_KEY, createInitialState, loadAppState, saveAppState } from '../../store/persistence';
 
 describe('seed persistence', () => {
@@ -25,5 +26,16 @@ describe('seed persistence', () => {
     expect(loaded.hubs).toHaveLength(demoHubs.length);
     expect(loaded.hubs[0].lat).toBe(demoHubs[0].lat);
     expect(loaded.hubs[loaded.hubs.length - 1]?.id).toBe(demoHubs[demoHubs.length - 1]?.id);
+  });
+
+  it('adds missing demo ports without resetting existing port status', () => {
+    const older = createInitialState();
+    older.chargingPorts = older.chargingPorts.filter(port => port.hubId === 'metro');
+    older.chargingPorts[0].status = 'RESERVED';
+    saveAppState(older);
+    const loaded = loadAppState().state;
+    expect(loaded.chargingPorts).toHaveLength(demoPorts.length);
+    expect(loaded.chargingPorts.find(port => port.id === 'metro-port-1')?.status).toBe('RESERVED');
+    expect(loaded.chargingPorts.find(port => port.id === 'dhqt-port-1')?.status).toBe('AVAILABLE');
   });
 });

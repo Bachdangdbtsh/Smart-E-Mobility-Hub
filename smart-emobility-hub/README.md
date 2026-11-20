@@ -1,4 +1,4 @@
-# Smart E-Mobility Hub — Phase 2
+# Smart E-Mobility Hub — Phase 4
 
 Prototype frontend-only theo [đặc tả MVP](../SMART_EMOBILITY_HUB_MVP_SPEC_CI_UPDATED.md). Không có backend, database, OAuth hoặc kết nối xe/trạm sạc thật. Tất cả số liệu Hub, xe, pin, cổng sạc và vị trí đều là dữ liệu minh họa.
 
@@ -11,7 +11,7 @@ npm ci
 npm run dev
 ```
 
-Mở URL Vite in ra (mặc định `http://localhost:5173`). Phase 1 cung cấp đăng nhập demo, phân quyền, đăng xuất và khôi phục seed. Phase 2 hiển thị 12 Hub trên bản đồ Leaflet/OpenStreetMap, hỗ trợ tìm kiếm/lọc Hub, trang chi tiết với ba tab Phương tiện/Chỗ đỗ/Cổng sạc. Tọa độ GPS của các Hub là dữ liệu được cung cấp cho bản demo; cần kiểm tra lại vị trí trước khi dùng để dẫn đường thực tế.
+Mở URL Vite in ra (mặc định `http://localhost:5173`). Phase 1 cung cấp đăng nhập demo, phân quyền, đăng xuất và khôi phục seed. Phase 2 hiển thị 12 Hub trên bản đồ Leaflet/OpenStreetMap, hỗ trợ tìm kiếm/lọc Hub, trang chi tiết với ba tab Phương tiện/Chỗ đỗ/Cổng sạc. Phase 3 bổ sung đặt, nhận, trả, hủy và tự hết hạn lượt thuê xe dùng chung. Phase 4 bổ sung đăng ký, bắt đầu, theo dõi, hoàn tất và hủy sạc mô phỏng. Tọa độ GPS của các Hub là dữ liệu được cung cấp cho bản demo; cần kiểm tra lại vị trí trước khi dùng để dẫn đường thực tế.
 
 Trang tìm Hub hiển thị các Hub có tọa độ trên bản đồ Leaflet/OpenStreetMap bằng logo `public/logo_Emobility_Hub.png`. Chọn marker hoặc thẻ Hub để xem vị trí và thông tin trạm; nút **Chỉ đường ngay!** dẫn đến `/routes?to=<hub-id>`. Tìm kiếm và bộ lọc cũng cập nhật marker. Trang lộ trình dùng cùng bản đồ: bước 1 chọn vị trí hiện tại bằng cách chạm bản đồ, chọn marker hoặc dùng vị trí thiết bị; bước 2 chọn Hub đích (có thể bỏ qua) và bấm **Chỉ đường**. Ứng dụng gợi ý Hub gần nhất theo đường chim bay, vẽ chặng đi bộ từ vị trí đến Hub đó rồi vẽ chặng từ Hub đó đến Hub đích nếu đã chọn. Mỗi chặng có quãng đường, thời gian và tên từng đoạn đường lấy từ dịch vụ định tuyến OpenStreetMap/OSRM công khai. Dịch vụ chọn tuyến nhanh nhất theo cấu hình đi bộ, không bảo đảm tối thiểu hóa quãng đường; tên đường trống được hiển thị là “Lối đi chưa có tên”.
 
@@ -19,7 +19,13 @@ Trang tìm Hub hiển thị các Hub có tọa độ trên bản đồ Leaflet/O
 
 Trang chi tiết Hub vẫn có liên kết Google Maps ngoài ứng dụng với Hub làm điểm đến. Liên kết Google Maps URLs không cần API key và không làm thay đổi bản đồ Leaflet trong trang tìm Hub/lộ trình.
 
-Trang chủ `/` giữ lại menu ảnh động của Phase 1 với 5 ảnh trong `public/`. Để thử Phase 2, mở `/hubs`, tìm hoặc lọc Hub, chọn **Chỉ đường ngay!** trên thẻ Hub, chọn vị trí hiện tại và bấm **Chỉ đường**. Các nút đặt xe và đăng ký sạc dẫn đến màn hình giữ chỗ của Phase 3/4; chúng chưa tạo giao dịch.
+Trang chủ `/` giữ lại menu ảnh động của Phase 1 với 5 ảnh trong `public/`. Để thử Phase 2, mở `/hubs`, tìm hoặc lọc Hub, chọn **Chỉ đường ngay!** trên thẻ Hub, chọn vị trí hiện tại và bấm **Chỉ đường**.
+
+Để thử Phase 3, đăng nhập bằng tài khoản Sinh viên ở bảng dưới, mở `/hubs/metro`, chọn xe khả dụng đủ 20% pin, chọn Hub trả còn chỗ rồi xác nhận. Mã passcode 5 chữ số xuất hiện trên trang lượt thuê và có thể hiện lại sau khi tải trang. Chọn **Yêu cầu mở khóa phương tiện**, nhập mã rồi mô phỏng nhận xe; sau đó chọn tình trạng, mức pin và xác nhận trả xe. Trang `/my-activity` hiển thị lượt đang mở và lịch sử. Có thể thử hủy lượt đặt, chờ hết hạn 15 phút, nhập sai 5 lần hoặc bật **Mô phỏng lỗi mở khóa**. Mã và thao tác mở khóa chỉ có giá trị trong bản demo frontend, không đủ an toàn để điều khiển xe thật.
+
+Để thử Phase 4, đăng nhập bằng tài khoản Sinh viên hoặc Chủ xe cá nhân, vào tab **Cổng sạc** của một Hub và chọn **Đăng ký sạc**, hoặc mở `/charging`. Xe cá nhân demo bắt đầu ở 35% pin cho mỗi tài khoản; chọn cổng và mục tiêu 80% hoặc 100%. Có thể sạc ngay hoặc chọn ngày và khung giờ 60 phút (07:00–22:00, trong 7 ngày tới). Lịch tương lai không giữ cổng ngay: cùng cổng vẫn nhận các lịch không chồng giờ, nhưng từ chối lịch trùng giờ; mỗi tài khoản chỉ có một lịch/phiên chưa hoàn tất. Khi đến giờ, phiên tự bắt đầu mô phỏng; có thể hủy trước giờ bắt đầu. Màn hình phiên sạc cho xem pin tăng 1% mỗi 2 giây, kết thúc sớm hoặc hoàn tất nhanh. Cổng trở lại trống sau khi hủy/kết thúc. Tiến trình đang sạc được tính lại từ thời điểm bắt đầu khi tải lại trang. Pin sau phiên hoàn tất được dùng cho lần đăng ký sau; phiên sạc không thay đổi số chỗ đỗ. Nếu dữ liệu trình duyệt đã lưu từ trước khi thêm các Hub/cổng mới, ứng dụng bổ sung các cổng mẫu còn thiếu theo ID. Nút **Khôi phục dữ liệu demo** xóa các giao dịch đã lưu và nạp lại toàn bộ seed.
+
+Khi nhiều tab cùng origin đặt lịch, ứng dụng dùng Web Locks (nếu trình duyệt hỗ trợ), đọc lại `localStorage` ngay trong khóa rồi mới kiểm tra trùng giờ và ghi kết quả; tab đặt sau sẽ nhận lỗi và cập nhật lịch mới nhất. Khi không có Web Locks, chỉ tuần tự hóa thao tác trong cùng tab. Vì dữ liệu vẫn chỉ nằm trong trình duyệt, không có bảo đảm chống trùng lịch giữa **các thiết bị/trình duyệt khác nhau**; trường hợp đó cần backend với giao dịch/unique constraint trước khi sử dụng thực tế.
 
 ## Tài khoản minh họa
 
@@ -49,6 +55,4 @@ Coverage xuất trong `coverage/` (mở `coverage/index.html` để xem). Phase 
 
 ## Phạm vi tiếp theo
 
-- Phase 3: đặt, nhận, trả xe và passcode 5 chữ số.
-- Phase 4: phiên sạc mô phỏng.
 - Phase 5: cảnh báo quá tải và hoàn thiện kiểm thử.

@@ -1,6 +1,6 @@
 import type { ChargingPort } from '../types/models';
 
-const hubIds = ['metro', 'bach-khoa', 'ktx-a', 'thu-vien', 'khtn', 'ktx-b'];
+const hubIds = ['metro', 'bach-khoa', 'ktx-a', 'thu-vien', 'khtn', 'ktx-b', 'cntt', 'khxhnv-a', 'khxhnv-c', 'khsk', 'dhqt', 'ptnk'];
 export const demoPorts: ChargingPort[] = hubIds.flatMap((hubId, hubIndex) =>
   Array.from({ length: hubIndex === 0 ? 6 : 3 }, (_, index) => ({
     id: `${hubId}-port-${index + 1}`,

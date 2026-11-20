@@ -33,10 +33,17 @@ export function loadAppState(storage: Storage = localStorage): { state: AppState
     });
     const savedIds = new Set(hubs.map(hub => hub.id));
     hubs.push(...demoHubs.filter(hub => !savedIds.has(hub.id)));
+    const chargingPorts = value.chargingPorts.map(port => port.status === 'RESERVED'
+      && value.chargingSessions.some(session => session.portId === port.id && session.status === 'SCHEDULED')
+      && !value.chargingSessions.some(session => session.portId === port.id && session.status === 'RESERVED')
+      ? { ...port, status: 'AVAILABLE' as const } : port);
+    const savedPortIds = new Set(chargingPorts.map(port => port.id));
+    chargingPorts.push(...demoPorts.filter(port => !savedPortIds.has(port.id)));
     return {
       state: {
         ...value,
         hubs,
+        chargingPorts,
         parkingUsageByHub: { ...demoParkingUsage, ...value.parkingUsageByHub },
       },
       recovered: false,

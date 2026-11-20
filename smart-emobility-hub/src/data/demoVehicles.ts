@@ -1,6 +1,6 @@
 import type { Vehicle, VehicleStatus } from '../types/models';
 
-const hubIds = ['metro', 'bach-khoa', 'ktx-a', 'thu-vien', 'khtn', 'ktx-b'];
+const hubIds = ['metro', 'bach-khoa', 'ktx-a', 'thu-vien', 'khtn', 'ktx-b', 'cntt', 'khxhnv-a', 'khxhnv-c', 'khsk', 'dhqt', 'ptnk'];
 const batteries = [100, 86, 72, 58, 45, 28, 19, 64, 91, 34, 78, 52, 22, 15, 88, 67, 49, 31, 95, 56, 75, 41, 26, 83];
 const statuses: VehicleStatus[] = ['AVAILABLE', 'AVAILABLE', 'AVAILABLE', 'AVAILABLE', 'MAINTENANCE', 'CHARGING'];
 

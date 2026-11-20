@@ -117,4 +117,9 @@ export const demoParkingUsage: Record<string, ParkingUsage> = {
   'thu-vien': { occupiedParkingSlots: 12, reservedParkingSlots: 1 },
   'khtn': { occupiedParkingSlots: 10, reservedParkingSlots: 0 },
   'ktx-b': { occupiedParkingSlots: 8, reservedParkingSlots: 0 },
+  'cntt': {occupiedParkingSlots: 7, reservedParkingSlots: 4},
+  'khxhnv-a': {occupiedParkingSlots: 10, reservedParkingSlots: 3},
+  'khxhnv-c': {occupiedParkingSlots: 5, reservedParkingSlots: 5},
+  'khsk': {occupiedParkingSlots: 3, reservedParkingSlots: 5},
+  'ptnk': {occupiedParkingSlots: 5, reservedParkingSlots: 7}
 };
