@@ -37,6 +37,14 @@ PDF mô tả hệ thống vận hành thật với cảm biến, gửi tin nhắ
 
 ## Tài khoản minh họa
 
+## What‑If Simulation — Taskbar Item
+
+Operator có thể mở `/whatif` từ mục **What‑If** trên taskbar để tạo một bản sao `AppState`, chọn thời lượng tối đa 5 phút, tải policy JSON hoặc dùng policy mặc định tại `src/data/policyData/default.json`, rồi thử điều phối mà không thay đổi dữ liệu thật. **Bắt đầu** chỉ tạo snapshot và bật đồng hồ, không tự chuyển xe; hộp **Điều phối thử** mở ngay để chọn Hub gửi, Hub nhận và số xe. Bảng Before/After hiển thị ngay khi bắt đầu, cập nhật số xe khả dụng và chỗ đỗ đã dùng tại từng Hub sau mỗi lệnh; tổng xe toàn mạng không đổi khi chỉ chuyển xe giữa Hub. Policy kiểm tra giới hạn điều phối và ghi `violationLog` cùng tổng phí; lỗi nhập lệnh không phải vi phạm chính sách và không bị tính phí. Snapshot được lưu tại `localStorage` với key `smartSimState` để phục hồi sau reload. Sau khi dừng hoặc hết giờ, người dùng có thể export `whatif-result-<timestamp>.json`, **Apply** để merge snapshot vào ứng dụng hoặc **Discard** để bỏ qua. Điều phối thật trong dashboard Operator vẫn cập nhật `AppState` trực tiếp như trước.
+
+### Chọn tuyến trên bản đồ mô phỏng
+
+Trong phần **Mô phỏng các kịch bản**, chọn **Chọn tuyến cấm** hoặc **Chọn tuyến đông đúc**, rồi nhấp một tuyến màu xanh trên bản đồ để đánh dấu; nhấp lại để bỏ đánh dấu. Tuyến cấm được tô đỏ, tuyến đông được tô vàng; nút **Thoát chế độ chọn** đưa bản đồ về chế độ xem. Danh sách ID được lưu trong `policyConfig.forbiddenZones` và `policyConfig.highTrafficRoutes`. `src/assets/roads.geojson` lưu hình học đường đi thật do cùng dịch vụ OSRM với trang **Chỉ đường** phía User trả về. Ma trận khoảng cách OSRM của 12 Hub xác định cây khung nhỏ nhất gồm 11 tuyến; mỗi cạnh lưu tọa độ đường, quãng đường và tên các đoạn phố, thay vì nối Hub bằng đường thẳng. Trên cây này, mỗi cặp Hub chỉ có một lộ trình; khi điều phối thử đi qua tuyến bị cấm hoặc đông đúc, policy ghi vi phạm và phí. Có thể tạo lại dữ liệu bằng `npm run generate:whatif-roads` (gọi 1 yêu cầu ma trận và 11 yêu cầu tuyến, cách nhau ít nhất 1,1 giây). Dữ liệu được chụp từ dịch vụ định tuyến **đi bộ** nên không phải tuyến hợp lệ cho xe cơ giới hay thông tin cấm đường/ùn tắc thời gian thực. Một số Hub (đặc biệt Ga Metro) có đường vòng dài do dữ liệu và điểm bám đường của dịch vụ; cần kiểm chứng thực địa trước khi dùng ngoài demo. Cây không có đường thay thế; muốn mô phỏng chuyển hướng cần thêm các cạnh đường thực.
+
 | Vai trò | Email | Mật khẩu |
 |---|---|---|
 | Sinh viên | `student@hcmut.edu.vn` | `Demo123!` |

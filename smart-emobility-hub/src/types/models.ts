@@ -12,6 +12,7 @@ export interface DemoUser { id: string; name: string; email: string; demoPasswor
 export interface AuthSession { userId: string; role: Role; loginAt: string; expiresAt: string; rememberMe: boolean }
 export interface ChargingSession { id: string; userId: string; hubId: string; portId: string; vehicleLabel: string; batteryPercent: number; targetBatteryPercent: number; status: ChargingStatus; createdAt: string; scheduledAt?: string; scheduledEndAt?: string; startedAt?: string; endedAt?: string; failureReason?: string }
 export interface ParkingUsage { occupiedParkingSlots: number; reservedParkingSlots: number }
-export interface AppState { schemaVersion: number; hubs: Hub[]; vehicles: Vehicle[]; chargingPorts: ChargingPort[]; rentals: Rental[]; chargingSessions: ChargingSession[]; parkingUsageByHub: Record<string, ParkingUsage>; demoUsers: DemoUser[] }
+export interface Violation { id: string; action: string; message: string; fee: number; createdAt: string }
+export interface AppState { schemaVersion: number; hubs: Hub[]; vehicles: Vehicle[]; chargingPorts: ChargingPort[]; rentals: Rental[]; chargingSessions: ChargingSession[]; parkingUsageByHub: Record<string, ParkingUsage>; demoUsers: DemoUser[]; totalViolationFee?: number; violationLog?: Violation[] }
 export interface RouteNode { id: string; name: string; x: number; y: number; hubId?: string }
 export interface RouteEdge { from: string; to: string; distanceMeters: number; bidirectional: boolean }

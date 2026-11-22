@@ -1,0 +1,129 @@
+import { fireEvent, render, screen, within } from '@testing-library/react';
+import type { ReactNode } from 'react';
+import type { FeatureCollection, LineString } from 'geojson';
+import type { Layer, StyleFunction } from 'leaflet';
+import { MemoryRouter } from 'react-router-dom';
+import { describe, expect, it, vi } from 'vitest';
+import App from '../../App';
+import { demoUsers } from '../../data/demoUsers';
+import { createSession, saveSession } from '../../services/authService';
+import { defaultPolicyConfig } from '../../services/policyEngine';
+import { SIMULATION_STORAGE_KEY } from '../../services/simulationStorage';
+import { AppStoreProvider } from '../../store/appStore';
+import { AuthProvider } from '../../store/authContext';
+import { createInitialState } from '../../store/persistence';
+import { SimulationProvider } from '../../store/simulationContext';
+import type { RoadProperties } from '../../services/roadNetwork';
+
+vi.mock('../../components/CampusRealMap', () => ({ default: ({ children }: { children: ReactNode }) => <div>{children}</div> }));
+vi.mock('react-leaflet', () => ({
+  GeoJSON: ({ data, style, onEachFeature }: {
+    data: FeatureCollection<LineString, RoadProperties>;
+    style: StyleFunction;
+    onEachFeature: (feature: FeatureCollection<LineString, RoadProperties>['features'][number], layer: Layer) => void;
+  }) => <div>{data.features.map(feature => {
+    let onClick: () => void = () => {};
+    onEachFeature(feature, { on: (_event: string, listener: () => void) => { onClick = listener; }, bindTooltip: () => undefined } as unknown as Layer);
+    return <button type="button" key={feature.properties.id} onClick={() => onClick()} data-color={style(feature)?.color}>Tuyến {feature.properties.id}</button>;
+  })}</div>,
+}));
+
+function renderWhatIf() {
+  saveSession(createSession(demoUsers.find(user => user.role === 'OPERATOR')!, false));
+  render(<AppStoreProvider><AuthProvider><MemoryRouter initialEntries={['/whatif']}><SimulationProvider><App /></SimulationProvider></MemoryRouter></AuthProvider></AppStoreProvider>);
+}
+
+describe('What-If page rendering with saved snapshots', () => {
+  it('restores an older snapshot whose policy lacks recently added route fields', () => {
+    const state = createInitialState();
+    const olderPolicy = Object.fromEntries(Object.entries(defaultPolicyConfig).filter(([key]) => !['forbiddenZones', 'highTrafficRoutes'].includes(key)));
+    localStorage.setItem(SIMULATION_STORAGE_KEY, JSON.stringify({ beforeState: state, simState: state, policyConfig: olderPolicy, mode: 'manual' }));
+    renderWhatIf();
+    expect(screen.getByRole('heading', { name: 'Mô phỏng Kịch bản' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Bản đồ Hub Campus' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Mô phỏng các kịch bản' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Giới hạn vận hành' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Phí vi phạm' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Chọn tuyến cấm' })).toHaveAttribute('aria-pressed', 'false');
+    expect(screen.getByRole('button', { name: 'Chọn tuyến đông đúc' })).toHaveAttribute('aria-pressed', 'false');
+    expect(screen.getByText('Đường cấm (0)')).toBeInTheDocument();
+    expect(screen.getByText('Đường đông (0)')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Before / After' })).toBeInTheDocument();
+  });
+
+  it('ignores an invalid snapshot and still renders controls', () => {
+    localStorage.setItem(SIMULATION_STORAGE_KEY, JSON.stringify({ policyConfig: defaultPolicyConfig }));
+    renderWhatIf();
+    expect(screen.getByRole('heading', { name: 'Mô phỏng Kịch bản' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Bắt đầu' })).toBeInTheDocument();
+  });
+
+  it('toggles a sample road between forbidden, congested, and unmarked on the map', () => {
+    renderWhatIf();
+    const road = () => screen.getByRole('button', { name: 'Tuyến R3' });
+    expect(road()).toHaveAttribute('data-color', '#2563a5');
+    fireEvent.click(road());
+    expect(screen.getByText('Đường cấm (0)')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Chọn tuyến cấm' }));
+    fireEvent.click(road());
+    expect(screen.getByText('Đường cấm (1)')).toBeInTheDocument();
+    expect(road()).toHaveAttribute('data-color', '#df3348');
+    fireEvent.click(road());
+    expect(screen.getByText('Đường cấm (0)')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Chọn tuyến đông đúc' }));
+    fireEvent.click(road());
+    expect(screen.getByText('Đường đông (1)')).toBeInTheDocument();
+    expect(road()).toHaveAttribute('data-color', '#e3a008');
+    fireEvent.click(screen.getByRole('button', { name: 'Thoát chế độ chọn' }));
+    fireEvent.click(road());
+    expect(screen.getByText('Đường đông (1)')).toBeInTheDocument();
+  });
+
+  it('opens dispatch on Start and updates the live per-Hub comparison', () => {
+    renderWhatIf();
+    fireEvent.click(screen.getByRole('button', { name: 'Bắt đầu' }));
+    expect(screen.getByRole('dialog', { name: 'Điều phối trong mô phỏng' })).toBeInTheDocument();
+    expect(screen.getByText(/Chưa có thay đổi: hãy dùng/)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Áp dụng (Apply)' })).toBeDisabled();
+
+    const dialog = screen.getByRole('dialog');
+    fireEvent.change(within(dialog).getByRole('combobox', { name: 'Hub gửi' }), { target: { value: 'ktx-a' } });
+    fireEvent.change(within(dialog).getByRole('combobox', { name: 'Hub nhận' }), { target: { value: 'metro' } });
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Chạy thử' }));
+
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(screen.getByText(/Đã điều phối thử 1 xe/)).toBeInTheDocument();
+    expect(screen.getAllByRole('table')).toHaveLength(2);
+    const comparison = screen.getAllByRole('table')[1];
+    expect(within(comparison).getByRole('row', { name: /Ký túc xá Khu A/ })).toBeInTheDocument();
+    expect(within(comparison).getByRole('row', { name: /Ga Metro ĐHQG/ })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /Dừng \(/ }));
+    expect(screen.getByText(/Mô phỏng đã kết thúc/)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Áp dụng (Apply)' })).toBeEnabled();
+  });
+
+  it('shows a policy violation immediately while running without changing any Hub', () => {
+    renderWhatIf();
+    fireEvent.click(screen.getByRole('button', { name: 'Chọn tuyến cấm' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Tuyến R3' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Bắt đầu' }));
+    const dialog = screen.getByRole('dialog');
+    fireEvent.change(within(dialog).getByRole('combobox', { name: 'Hub gửi' }), { target: { value: 'ktx-a' } });
+    fireEvent.change(within(dialog).getByRole('combobox', { name: 'Hub nhận' }), { target: { value: 'bach-khoa' } });
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Chạy thử' }));
+    expect(within(dialog).getByRole('alert')).toHaveTextContent('tuyến cấm R3');
+    expect(screen.getByText(/Chưa có xe nào được chuyển/)).toBeInTheDocument();
+    expect(screen.getByText('50.000 ₫ phí vi phạm')).toBeInTheDocument();
+    expect(screen.getAllByRole('table')).toHaveLength(1);
+  });
+
+  it('does not charge a policy fee for an incomplete dispatch form', () => {
+    renderWhatIf();
+    fireEvent.click(screen.getByRole('button', { name: 'Bắt đầu' }));
+    const dialog = screen.getByRole('dialog');
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Chạy thử' }));
+    expect(within(dialog).getByRole('alert')).toHaveTextContent('Hub gửi và Hub nhận hợp lệ');
+    expect(screen.getByText('0 ₫ phí vi phạm')).toBeInTheDocument();
+    expect(screen.getByText(/Chưa có thay đổi: hãy dùng/)).toBeInTheDocument();
+  });
+});

@@ -16,6 +16,7 @@ import MyActivityPage from './pages/MyActivityPage';
 import ChargingPage from './pages/ChargingPage';
 import ChargingSessionPage from './pages/ChargingSessionPage';
 import OperatorPage from './pages/OperatorPage';
+import WhatIfPage from './pages/WhatIfPage';
 import Navbar from './components/Navbar';
 import ConfirmDialog from './components/ConfirmDialog';
 import Toast from './components/Toast';
@@ -59,6 +60,7 @@ function AppContent() {
       <Route path="/charging" element={<RequireAuth roles={['STUDENT', 'PERSONAL_OWNER']}><ChargingPage /></RequireAuth>} />
       <Route path="/charging/:id" element={<RequireAuth roles={['STUDENT', 'PERSONAL_OWNER']}><ChargingSessionPage /></RequireAuth>} />
       <Route path="/operator" element={<RequireAuth roles={['OPERATOR']}><OperatorPage /></RequireAuth>} />
+      <Route path="/whatif" element={<RequireAuth roles={['OPERATOR']}><WhatIfPage /></RequireAuth>} />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes></main>
     <footer className="footer"><div className="container"><span>Dữ liệu mô phỏng phục vụ đồ án — không kết nối xe/trạm sạc thực</span><button className="reset-button" type="button" onClick={() => setResetOpen(true)}><RotateCcw size={15} /> Khôi phục dữ liệu demo</button></div></footer>

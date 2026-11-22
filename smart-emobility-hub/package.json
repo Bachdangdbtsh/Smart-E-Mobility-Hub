@@ -12,7 +12,8 @@
     "test": "vitest run",
     "test:unit": "vitest run src/tests/unit",
     "test:integration": "vitest run src/tests/integration",
-    "test:coverage": "vitest run --coverage"
+    "test:coverage": "vitest run --coverage",
+    "generate:whatif-roads": "node --experimental-strip-types scripts/generateWhatIfRoads.mjs"
   },
   "dependencies": {
     "leaflet": "^1.9.4",

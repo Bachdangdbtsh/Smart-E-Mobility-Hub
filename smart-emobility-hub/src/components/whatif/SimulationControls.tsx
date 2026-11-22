@@ -1,0 +1,308 @@
+import { useState, type ReactNode } from 'react';
+import { Sliders, Sparkles, AlertCircle, Ban, TrafficCone } from 'lucide-react';
+import { useSimulation } from '../../store/simulationContext';
+import type { PolicyConfig } from '../../services/policyEngine';
+import { sampleRoads } from '../../services/roadNetwork';
+
+const PRESETS: Record<string, PolicyConfig> = {
+  campus: {
+    name: 'Campus an toàn mặc định',
+    maxTransferCount: 3,
+    maxRentalMinutes: 60,
+    maxPasscodeAttempts: 5,
+    freeChargingMinutes: 30,
+    violationFees: { transfer: 50000, rental: 30000, charging: 20000 },
+    forbiddenZones: [],
+    highTrafficRoutes: [],
+  },
+  metro: {
+    name: 'Giờ cao điểm Ga Metro',
+    maxTransferCount: 6,
+    maxRentalMinutes: 45,
+    maxPasscodeAttempts: 5,
+    freeChargingMinutes: 20,
+    violationFees: { transfer: 80000, rental: 50000, charging: 30000 },
+    forbiddenZones: [],
+    highTrafficRoutes: [],
+  },
+  event: {
+    name: 'Sự kiện / Lễ hội sinh viên',
+    maxTransferCount: 10,
+    maxRentalMinutes: 90,
+    maxPasscodeAttempts: 5,
+    freeChargingMinutes: 45,
+    violationFees: { transfer: 40000, rental: 25000, charging: 15000 },
+    forbiddenZones: [],
+    highTrafficRoutes: [],
+  },
+  chargingPriority: {
+    name: 'Ưu tiên sạc & Cân bằng lưới',
+    maxTransferCount: 2,
+    maxRentalMinutes: 30,
+    maxPasscodeAttempts: 3,
+    freeChargingMinutes: 60,
+    violationFees: { transfer: 60000, rental: 40000, charging: 50000 },
+    forbiddenZones: [],
+    highTrafficRoutes: [],
+  },
+
+};
+
+export default function SimulationControls({ onDispatch, onStart, map }: { onDispatch: () => void; onStart: () => void; map: ReactNode }) {
+  const { running, remainingMs, mode, start, stop, simState, policyConfig, configurePolicy, mapMode, setMapMode, toggleForbiddenZone, toggleHighTrafficRoute } = useSimulation();
+  const [minutes, setMinutes] = useState('5');
+  const [manual, setManual] = useState(true);
+  const activePreset = Object.entries(PRESETS).find(([, preset]) => JSON.stringify(preset) === JSON.stringify(policyConfig))?.[0] ?? '';
+
+  const submit = () => {
+    start(Math.min(5, Math.max(1, Number(minutes) || 1)) * 60_000, manual);
+    onStart();
+  };
+
+  const applyPreset = (key: string) => {
+    configurePolicy(PRESETS[key]);
+  };
+
+  const handleFieldChange = (field: keyof PolicyConfig, value: number) => {
+    configurePolicy({
+      ...policyConfig,
+      [field]: Math.max(1, value || 1),
+    });
+  };
+
+  const handleFeeChange = (key: 'transfer' | 'rental' | 'charging', value: number) => {
+    configurePolicy({
+      ...policyConfig,
+      violationFees: {
+        ...policyConfig.violationFees,
+        [key]: Math.max(0, value || 0),
+      },
+    });
+  };
+
+  return (
+    <section className="card whatif-controls">
+      <div>
+        <span className="eyebrow">ĐIỀU KHIỂN MÔ PHỎNG</span>
+        <h2>Chạy một kịch bản an toàn</h2>
+      </div>
+
+      {/* Main control row */}
+      <div className="whatif-control-grid">
+        <label>
+          Thời gian (phút)
+          <input
+            type="number"
+            min="1"
+            max="5"
+            value={minutes}
+            onChange={e => setMinutes(e.target.value)}
+            disabled={running}
+          />
+        </label>
+
+        <label className="check-row">
+          <input
+            type="checkbox"
+            checked={manual}
+            onChange={e => setManual(e.target.checked)}
+            disabled={running}
+          />
+          <span>Manual-Apply</span>
+        </label>
+
+        <button
+          className="button button-light"
+          type="button"
+          onClick={onDispatch}
+          disabled={!simState || !running}
+          title={!simState || !running ? 'Bấm Bắt đầu để kích hoạt điều phối' : 'Điều phối phương tiện thử nghiệm'}
+        >
+          Điều phối thử
+        </button>
+
+        {running ? (
+          <button className="button" type="button" onClick={stop}>
+            Dừng ({Math.ceil(remainingMs / 1000)}s)
+          </button>
+        ) : (
+          <button className="button" type="button" onClick={submit}>
+            Bắt đầu
+          </button>
+        )}
+      </div>
+
+      <p className="whatif-hint">
+        {running ? 'Đang chạy — hãy thực hiện điều phối thử để tạo thay đổi; đồng hồ không tự chuyển xe.' : 'Nhấn Bắt đầu để mở bước điều phối thử.'}
+        {' '}Chế độ: {mode === 'manual' ? 'Manual-Apply — dữ liệu thật chỉ thay đổi sau khi xác nhận Apply.' : 'Tự động'}
+      </p>
+
+      <div className="whatif-scenario-layout">
+      {map}
+      <div className="whatif-policy-panel">
+        <div className="whatif-policy-header">
+          <div>
+            <h2 className="whatif-policy-title"><Sliders size={17} /> Mô phỏng các kịch bản</h2>
+            <small className="whatif-policy-subtitle">
+              Chọn kịch bản mẫu và điều chỉnh các quy tắc trước khi bắt đầu.
+            </small>
+          </div>
+
+          {/* Quick preset buttons */}
+          <div className="whatif-presets">
+            <span className="preset-label"><Sparkles size={13} /> Kịch bản mẫu:</span>
+            <button
+              type="button"
+              className={`preset-chip ${activePreset === 'campus' ? 'active' : ''}`}
+              onClick={() => applyPreset('campus')}
+              disabled={running}
+            >
+              Mặc định Campus
+            </button>
+            <button
+              type="button"
+              className={`preset-chip ${activePreset === 'metro' ? 'active' : ''}`}
+              onClick={() => applyPreset('metro')}
+              disabled={running}
+            >
+              Cao điểm Ga Metro
+            </button>
+            <button
+              type="button"
+              className={`preset-chip ${activePreset === 'event' ? 'active' : ''}`}
+              onClick={() => applyPreset('event')}
+              disabled={running}
+            >
+              Hội thảo / Sự kiện
+            </button>
+            <button
+              type="button"
+              className={`preset-chip ${activePreset === 'chargingPriority' ? 'active' : ''}`}
+              onClick={() => applyPreset('chargingPriority')}
+              disabled={running}
+            >
+              Ưu tiên Sạc điện
+            </button>
+          </div>
+
+          {/* Road selection is only available before the scenario starts. */}
+          <div className="whatif-advanced-panel whatif-setting-group">
+            <h3>Vùng và tuyến đường</h3>
+            <button type="button" className={`whatif-map-mode${mapMode === 'forbidden' ? ' active forbidden' : ''}`} aria-pressed={mapMode === 'forbidden'} disabled={running} onClick={() => setMapMode(mapMode === 'forbidden' ? null : 'forbidden')}><Ban size={17} /> Chọn tuyến cấm</button>
+            <button type="button" className={`whatif-map-mode${mapMode === 'highTraffic' ? ' active traffic' : ''}`} aria-pressed={mapMode === 'highTraffic'} disabled={running} onClick={() => setMapMode(mapMode === 'highTraffic' ? null : 'highTraffic')}><TrafficCone size={17} /> Chọn tuyến đông đúc</button>
+            {mapMode && <p className="whatif-map-instruction" role="status">Nhấp vào một tuyến màu trên bản đồ để {mapMode === 'forbidden' ? 'đánh dấu hoặc bỏ đánh dấu đường cấm' : 'đánh dấu hoặc bỏ đánh dấu đường đông đúc'}.</p>}
+            {mapMode && <button type="button" className="whatif-map-cancel" onClick={() => setMapMode(null)}>Thoát chế độ chọn</button>}
+            <div className="whatif-road-selections">
+              <div><strong>Đường cấm ({policyConfig.forbiddenZones.length})</strong>{policyConfig.forbiddenZones.length ? policyConfig.forbiddenZones.map(id => <button key={id} type="button" disabled={running} onClick={() => toggleForbiddenZone(id)} title="Bỏ đánh dấu đường cấm">{id} · {sampleRoads.find(road => road.properties.id === id)?.properties.name ?? id} ×</button>) : <small>Chưa chọn</small>}</div>
+              <div><strong>Đường đông ({policyConfig.highTrafficRoutes.length})</strong>{policyConfig.highTrafficRoutes.length ? policyConfig.highTrafficRoutes.map(id => <button key={id} type="button" disabled={running} onClick={() => toggleHighTrafficRoute(id)} title="Bỏ đánh dấu đường đông">{id} · {sampleRoads.find(road => road.properties.id === id)?.properties.name ?? id} ×</button>) : <small>Chưa chọn</small>}</div>
+            </div>
+          </div>
+        </div>
+
+        <div className="whatif-setting-group">
+        <h3>Giới hạn vận hành</h3>
+        <div className="whatif-params-grid">
+          <label>
+            Chuyển xe tối đa / lần
+            <input
+              type="number"
+              min="1"
+              max="20"
+              value={policyConfig.maxTransferCount}
+              onChange={e => handleFieldChange('maxTransferCount', Number(e.target.value))}
+              disabled={running}
+            />
+          </label>
+
+          <label>
+            Thời gian thuê tối đa (phút)
+            <input
+              type="number"
+              min="15"
+              max="360"
+              step="15"
+              value={policyConfig.maxRentalMinutes}
+              onChange={e => handleFieldChange('maxRentalMinutes', Number(e.target.value))}
+              disabled={running}
+            />
+          </label>
+
+          <label>
+            Số lần thử mở khóa xe
+            <input
+              type="number"
+              min="1"
+              max="10"
+              value={policyConfig.maxPasscodeAttempts}
+              onChange={e => handleFieldChange('maxPasscodeAttempts', Number(e.target.value))}
+              disabled={running}
+            />
+          </label>
+
+          <label>
+            Thời gian sạc miễn phí (phút)
+            <input
+              type="number"
+              min="0"
+              max="180"
+              step="10"
+              value={policyConfig.freeChargingMinutes}
+              onChange={e => handleFieldChange('freeChargingMinutes', Number(e.target.value))}
+              disabled={running}
+            />
+          </label>
+        </div>
+        </div>
+
+        <div className="whatif-setting-group">
+        <h3>Phí vi phạm</h3>
+        <div className="whatif-params-grid">
+          <label>
+            Phí phạt quá lượt chuyển xe (₫)
+            <input
+              type="number"
+              step="5000"
+              min="0"
+              value={policyConfig.violationFees.transfer}
+              onChange={e => handleFeeChange('transfer', Number(e.target.value))}
+              disabled={running}
+            />
+          </label>
+
+          <label>
+            Phí phạt quá giờ thuê xe (₫)
+            <input
+              type="number"
+              step="5000"
+              min="0"
+              value={policyConfig.violationFees.rental}
+              onChange={e => handleFeeChange('rental', Number(e.target.value))}
+              disabled={running}
+            />
+          </label>
+
+          <label>
+            Phí phạt vi phạm cổng sạc (₫)
+            <input
+              type="number"
+              step="5000"
+              min="0"
+              value={policyConfig.violationFees.charging}
+              onChange={e => handleFeeChange('charging', Number(e.target.value))}
+              disabled={running}
+            />
+          </label>
+        </div>
+        </div>
+
+        <div className="whatif-param-note">
+          <AlertCircle size={14} />
+          <span>
+            Chính sách đang áp dụng: <strong>{policyConfig.name}</strong>. Khi thực hiện điều phối trong mô phỏng, nếu vượt quá <strong>{policyConfig.maxTransferCount} xe/lần</strong> sẽ ghi nhận vi phạm với mức phạt <strong>{policyConfig.violationFees.transfer.toLocaleString('vi-VN')} ₫</strong>.
+          </span>
+        </div>
+      </div>
+      </div>
+    </section>
+  );
+}

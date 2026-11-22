@@ -25,14 +25,14 @@ function reducer(state: AppState, action: ReducerAction): AppState {
   }
 }
 
-type AppStore = { state: AppState; dispatch: Dispatch<Action>; executeRental: (command: RentalCommand) => RentalResult; executeCharging: (command: ChargingCommand) => Promise<ChargingResult>; executeRelocation: (command: RelocationCommand) => RelocationResult; recoveryMessage: string | null; clearRecoveryMessage: () => void };
+type AppStore = { state: AppState; dispatch: Dispatch<Action | { type: 'APPLY_STATE'; state: AppState }>; executeRental: (command: RentalCommand) => RentalResult; executeCharging: (command: ChargingCommand) => Promise<ChargingResult>; executeRelocation: (command: RelocationCommand) => RelocationResult; recoveryMessage: string | null; clearRecoveryMessage: () => void };
 const StoreContext = createContext<AppStore | null>(null);
 
 export function AppStoreProvider({ children }: { children: ReactNode }) {
   const [loaded] = useState(loadAppState);
   const [state, baseDispatch] = useReducer(reducer, syncChargingSessions(expireReservations(loaded.state)));
   const stateRef = useRef(state);
-  const dispatch: Dispatch<Action> = useCallback(action => {
+  const dispatch: Dispatch<ReducerAction> = useCallback(action => {
     const next = reducer(stateRef.current, action);
     if (next === stateRef.current) return;
     stateRef.current = next;

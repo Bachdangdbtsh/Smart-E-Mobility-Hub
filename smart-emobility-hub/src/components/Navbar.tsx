@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
-import { LogOut, UserRound, Zap } from 'lucide-react';
+import { FlaskConical, LogOut, UserRound, Zap } from 'lucide-react';
 import { useAuth } from '../store/authContext';
 import { useAppStore } from '../store/appStore';
 import ConfirmDialog from './ConfirmDialog';
@@ -28,6 +28,7 @@ export default function Navbar() {
         <nav aria-label="Điều hướng chính">{session?.role === 'OPERATOR' ? 
           <>
             <NavLink to="/operator">Tổng quan</NavLink>
+            <NavLink to="/whatif"><FlaskConical size={15} /> Mô phỏng kịch bản</NavLink>
             <NavLink to="/" end>Trang chủ</NavLink>
           </> 
           : 
@@ -37,6 +38,7 @@ export default function Navbar() {
             <NavLink to="/routes">Lộ trình</NavLink>
             {session && 
             <>
+              <NavLink to="/whatif"><FlaskConical size={15} /> Mô phỏng kịch bản</NavLink>
               <NavLink to="/charging">Chỗ đỗ & Sạc</NavLink>
               <NavLink to="/my-activity">Lịch sử đặt xe</NavLink>
             </>}

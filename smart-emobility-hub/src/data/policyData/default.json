@@ -1,0 +1,8 @@
+{
+  "name": "Campus an toàn mặc định",
+  "maxTransferCount": 3,
+  "maxRentalMinutes": 60,
+  "maxPasscodeAttempts": 5,
+  "freeChargingMinutes": 30,
+  "violationFees": { "transfer": 50000, "rental": 30000, "charging": 20000 }
+}

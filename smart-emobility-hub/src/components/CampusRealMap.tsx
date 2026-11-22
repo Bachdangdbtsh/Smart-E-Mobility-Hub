@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import L, { type Marker as LeafletMarker } from 'leaflet';
 import { CircleMarker, MapContainer, Marker, Polyline, Popup, TileLayer, useMap, useMapEvents } from 'react-leaflet';
@@ -11,6 +11,7 @@ type HubSummary = ReturnType<typeof getHubSummary>;
 
 type Props = {
   hubs: HubSummary[];
+  children?: ReactNode;
   selectedHubId?: string;
   alertHubIds?: ReadonlySet<string>;
   onSelectHub?: (hubId: string) => void;
@@ -106,7 +107,7 @@ function HubMarker({ summary, selected, overloaded, onSelectHub }: { summary: Hu
   </Marker>;
 }
 
-export default function CampusRealMap({ hubs, selectedHubId, alertHubIds, onSelectHub, currentPosition, approachCoordinates, routeCoordinates, onMapClick }: Props) {
+export default function CampusRealMap({ hubs, children, selectedHubId, alertHubIds, onSelectHub, currentPosition, approachCoordinates, routeCoordinates, onMapClick }: Props) {
   return <div className="campus-real-map" aria-label="Bản đồ các Hub trong khu đô thị ĐHQG-HCM">
     <MapContainer center={DEFAULT_CENTER} zoom={15} scrollWheelZoom className="campus-real-map-canvas">
       <TileLayer
@@ -115,6 +116,7 @@ export default function CampusRealMap({ hubs, selectedHubId, alertHubIds, onSele
       />
       <MapViewport hubs={hubs} selectedHubId={selectedHubId} currentPosition={currentPosition} approachCoordinates={approachCoordinates} routeCoordinates={routeCoordinates} />
       <MapClickHandler onMapClick={onMapClick} />
+      {children}
       {approachCoordinates && approachCoordinates.length > 1 && <Polyline positions={approachCoordinates} pathOptions={{ color: '#087fa9', weight: 5, opacity: 0.9, dashArray: '8 7' }} />}
       {routeCoordinates && routeCoordinates.length > 1 && <Polyline positions={routeCoordinates} pathOptions={{ color: '#142338', weight: 6, opacity: 0.9 }} />}
       {currentPosition && <CircleMarker center={[currentPosition.lat, currentPosition.lng]} radius={10} pathOptions={{ color: '#fff', weight: 3, fillColor: '#087fa9', fillOpacity: 1 }}><Popup>Vị trí hiện tại của bạn</Popup></CircleMarker>}
