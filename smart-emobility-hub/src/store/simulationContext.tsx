@@ -3,6 +3,7 @@ import { useAppStore } from './appStore';
 import { relocateVehicles, type RelocationCommand } from '../services/operatorService';
 import { defaultPolicyConfig, PolicyEngine, type PolicyConfig } from '../services/policyEngine';
 import { clearSimulationSnapshot, loadSimulationSnapshot, saveSimulationSnapshot, type SimulationSnapshot } from '../services/simulationStorage';
+import { advanceSimulation, createSimulationRuntime, settleSimulation, SIM_TICK_MS, type SimulationRuntime } from '../services/simulationRunner';
 import type { AppState, Violation } from '../types/models';
 
 type SimulationContextValue = {
@@ -13,6 +14,7 @@ type SimulationContextValue = {
   mode: 'manual' | 'auto';
   running: boolean;
   remainingMs: number;
+  runtime: SimulationRuntime | null;
   mapMode: 'forbidden' | 'highTraffic' | null;
   setMapMode: (mode: 'forbidden' | 'highTraffic' | null) => void;
   toggleForbiddenZone: (id: string) => void;
@@ -36,6 +38,13 @@ export function SimulationProvider({ children }: { children: ReactNode }) {
   const [remainingMs, setRemainingMs] = useState(0);
   const [mapMode, setMapMode] = useState<'forbidden' | 'highTraffic' | null>(null);
   const timerRef = useRef<number>();
+  const snapshotRef = useRef(snapshot);
+  const commitSnapshot = useCallback((next: SimulationSnapshot | null) => {
+    snapshotRef.current = next;
+    setSnapshot(next);
+    if (next) saveSimulationSnapshot(next);
+    else clearSimulationSnapshot();
+  }, []);
 
   const toggleForbiddenZone = useCallback((id: string) => {
     if (running) return;
@@ -59,9 +68,14 @@ export function SimulationProvider({ children }: { children: ReactNode }) {
   }, [running]);
 
   const finish = useCallback(() => {
+    const current = snapshotRef.current;
+    if (current?.runtime) {
+      const settled = settleSimulation(current.simState, current.runtime);
+      commitSnapshot({ ...current, simState: settled.state, runtime: settled.runtime });
+    }
     setRunning(false);
     setRemainingMs(0);
-  }, []);
+  }, [commitSnapshot]);
 
   useEffect(() => {
     return () => {
@@ -81,21 +95,32 @@ export function SimulationProvider({ children }: { children: ReactNode }) {
       simState: structuredClone(state),
       policyConfig,
       mode: manualApply ? 'manual' : 'auto',
+      runtime: createSimulationRuntime(state),
     };
-    setSnapshot(next);
-    saveSimulationSnapshot(next);
+    commitSnapshot(next);
     setRemainingMs(durationMs);
     setRunning(true);
     const startedAt = Date.now();
+    let ticksDone = 0;
     timerRef.current = window.setInterval(() => {
+      const current = snapshotRef.current;
+      if (current?.runtime) {
+        const targetTicks = Math.min(Math.floor(durationMs / SIM_TICK_MS), Math.floor((Date.now() - startedAt) / SIM_TICK_MS));
+        let advanced = { state: current.simState, runtime: current.runtime };
+        while (ticksDone < targetTicks) {
+          advanced = advanceSimulation(advanced.state, advanced.runtime, current.policyConfig);
+          ticksDone++;
+        }
+        if (advanced.runtime !== current.runtime) commitSnapshot({ ...current, simState: advanced.state, runtime: advanced.runtime });
+      }
       const left = Math.max(0, durationMs - (Date.now() - startedAt));
       setRemainingMs(left);
       if (left === 0) {
         window.clearInterval(timerRef.current);
         finish();
       }
-    }, 250);
-  }, [finish, policyConfig, state]);
+    }, SIM_TICK_MS);
+  }, [commitSnapshot, finish, policyConfig, state]);
 
   const stop = useCallback(() => {
     if (timerRef.current) {
@@ -105,37 +130,35 @@ export function SimulationProvider({ children }: { children: ReactNode }) {
   }, [finish]);
 
   const runDispatch = useCallback((command: RelocationCommand) => {
-    if (!snapshot || !running) {
+    const current = snapshotRef.current;
+    if (!current || !running) {
       return { error: 'Mô phỏng không chạy. Hãy bấm Bắt đầu để điều phối thử.' };
     }
     const engine = new PolicyEngine(policyConfig);
-    const result = relocateVehicles(snapshot.simState, command, engine);
+    const result = relocateVehicles(current.simState, command, engine);
     if (result.error) {
       if (!result.violation) return { error: result.error };
       const violation = result.violation;
       const next = {
-        ...snapshot,
+        ...current,
         simState: {
-          ...snapshot.simState,
-          violationLog: [...(snapshot.simState.violationLog ?? []), violation],
-          totalViolationFee: (snapshot.simState.totalViolationFee ?? 0) + violation.fee,
+          ...current.simState,
+          violationLog: [...(current.simState.violationLog ?? []), violation],
+          totalViolationFee: (current.simState.totalViolationFee ?? 0) + violation.fee,
         },
       };
-      setSnapshot(next);
-      saveSimulationSnapshot(next);
+      commitSnapshot(next);
       return { error: result.error };
     }
-    const next = { ...snapshot, simState: result.state };
-    setSnapshot(next);
-    saveSimulationSnapshot(next);
+    const next = { ...current, simState: result.state };
+    commitSnapshot(next);
     return {};
-  }, [policyConfig, running, snapshot]);
+  }, [commitSnapshot, policyConfig, running]);
 
   const reset = useCallback(() => {
     stop();
-    setSnapshot(null);
-    clearSimulationSnapshot();
-  }, [stop]);
+    commitSnapshot(null);
+  }, [commitSnapshot, stop]);
 
   const apply = useCallback(() => {
     if (snapshot) {
@@ -156,6 +179,7 @@ export function SimulationProvider({ children }: { children: ReactNode }) {
     mode: snapshot?.mode ?? 'manual',
     running,
     remainingMs,
+    runtime: snapshot?.runtime ?? null,
     mapMode,
     setMapMode,
     toggleForbiddenZone,

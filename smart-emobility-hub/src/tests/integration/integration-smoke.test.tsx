@@ -12,6 +12,19 @@ function renderApp(path: string) {
 }
 
 describe('login flow', () => {
+  it.each(['STUDENT', 'PERSONAL_OWNER'] as const)('hides What-If from %s navigation but still blocks its direct URL', role => {
+    saveSession(createSession(demoUsers.find(user => user.role === role)!, false));
+    renderApp('/whatif');
+    expect(within(screen.getByRole('navigation', { name: 'Điều hướng chính' })).queryByRole('link', { name: 'Mô phỏng kịch bản' })).not.toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Không có quyền truy cập' })).toBeInTheDocument();
+  });
+
+  it('keeps What-If in operator navigation', () => {
+    saveSession(createSession(demoUsers.find(user => user.role === 'OPERATOR')!, false));
+    renderApp('/operator');
+    expect(within(screen.getByRole('navigation', { name: 'Điều hướng chính' })).getByRole('link', { name: 'Mô phỏng kịch bản' })).toHaveAttribute('href', '/whatif');
+  });
+
   it('rejects an expired remembered session on a guarded route', async () => {
     saveSession(createSession(demoUsers[0], true, Date.now() - 8 * 24 * 60 * 60 * 1000));
     renderApp('/my-activity');

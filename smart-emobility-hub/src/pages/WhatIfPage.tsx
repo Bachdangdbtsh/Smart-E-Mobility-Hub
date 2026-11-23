@@ -30,7 +30,7 @@ export default function WhatIfPage() {
           <p>Thiết lập thông số, thử nghiệm các kịch bản điều phối và kiểm soát chính sách giao thông trước khi áp dụng vào thực tế.</p>
         </div>
       </div>
-      <SimulationControls onDispatch={() => setDispatch(true)} onStart={() => { setNotice(''); setDispatch(true); }} map={
+      <SimulationControls onDispatch={() => setDispatch(true)} onStart={() => setNotice('')} map={
         <WhatIfMap state={displayedState} hubs={hubs} selectedHubId={selectedHubId} alertHubIds={alertHubIds} onSelectHub={setSelectedHubId} isSimulated={!!simState} />
       } />
       {notice && simState && <p className="whatif-feedback" role="status">{notice}</p>}

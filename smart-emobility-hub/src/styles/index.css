@@ -230,9 +230,17 @@ main.container{padding-top:0;padding-bottom:46px}
 .whatif-result .operator-table-wrap .operator-table td:last-child { min-width: 0; }
 .whatif-result .button:disabled { opacity: .55; cursor: not-allowed; }
 .whatif-result h3 { margin-top: 24px; font-size: 15px; }
+.whatif-live-metrics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin: 16px 0; }
+.whatif-live-metrics > div { display: grid; gap: 4px; padding: 12px; border: 1px solid #dce7e0; border-radius: 9px; background: #f7fbf8; }
+.whatif-live-metrics span { color: #596e62; font-size: 12px; }
+.whatif-live-metrics strong { color: #173d30; font-size: 18px; }
+.whatif-journey-log { max-height: 220px; overflow: auto; padding: 8px 12px; border: 1px solid #e2e8e3; border-radius: 8px; background: #fafcfb; font-size: 12px; }
+.whatif-journey-log p { margin: 5px 0; }
+.whatif-journey-log time { color: #276848; font-weight: 700; }
 .whatif-result ul { padding-left: 20px; color: #7b3b2a; font-size: 13px; line-height: 1.8; }
 .modal > label { margin-top: 16px; }
 @media(max-width:600px){.whatif-control-grid{align-items:stretch;flex-direction:column}.whatif-control-grid>*{width:100%!important}.whatif-result .page-heading{align-items:flex-start}}
+@media(max-width:700px){.whatif-live-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:1000px){.whatif-scenario-layout{grid-template-columns:1fr}.whatif-map-panel .campus-real-map,.whatif-map-panel .campus-real-map-canvas{min-height:420px}}
 @media(max-width:600px){.whatif-setting-group{padding:12px}.whatif-advanced-panel,.whatif-params-grid{grid-template-columns:1fr}}
 @media (max-width: 900px) {

@@ -50,7 +50,7 @@ const PRESETS: Record<string, PolicyConfig> = {
 
 export default function SimulationControls({ onDispatch, onStart, map }: { onDispatch: () => void; onStart: () => void; map: ReactNode }) {
   const { running, remainingMs, mode, start, stop, simState, policyConfig, configurePolicy, mapMode, setMapMode, toggleForbiddenZone, toggleHighTrafficRoute } = useSimulation();
-  const [minutes, setMinutes] = useState('5');
+  const [minutes, setMinutes] = useState('2');
   const [manual, setManual] = useState(true);
   const activePreset = Object.entries(PRESETS).find(([, preset]) => JSON.stringify(preset) === JSON.stringify(policyConfig))?.[0] ?? '';
 
@@ -133,8 +133,8 @@ export default function SimulationControls({ onDispatch, onStart, map }: { onDis
       </div>
 
       <p className="whatif-hint">
-        {running ? 'Đang chạy — hãy thực hiện điều phối thử để tạo thay đổi; đồng hồ không tự chuyển xe.' : 'Nhấn Bắt đầu để mở bước điều phối thử.'}
-        {' '}Chế độ: {mode === 'manual' ? 'Manual-Apply — dữ liệu thật chỉ thay đổi sau khi xác nhận Apply.' : 'Tự động'}
+        {running ? 'Xe tự phát sinh chuyến đi và di chuyển trên mạng đường mỗi 0,5 giây.' : 'Bấm Bắt đầu để chạy dữ liệu mẫu hiện có. 2 phút thực = 1 giờ mô phỏng (×30).'}
+        {' '}Chế độ: {mode === 'manual' ? 'Manual-Apply — chỉ ghi vào dữ liệu thật sau khi chọn Áp dụng.' : 'Xem trước tự động; vẫn cần xác nhận Áp dụng để bảo vệ dữ liệu thật.'}
       </p>
 
       <div className="whatif-scenario-layout">

@@ -1,4 +1,4 @@
-import { GeoJSON } from 'react-leaflet';
+import { CircleMarker, GeoJSON, Tooltip } from 'react-leaflet';
 import type { Feature } from 'geojson';
 import type { Layer, StyleFunction } from 'leaflet';
 import CampusRealMap from '../CampusRealMap';
@@ -6,6 +6,7 @@ import { roadCollection, sampleRoads, type RoadProperties } from '../../services
 import { useSimulation } from '../../store/simulationContext';
 import { getHubSummary } from '../../services/hubService';
 import type { AppState } from '../../types/models';
+import { transitPosition } from '../../services/simulationRunner';
 
 type HubSummary = ReturnType<typeof getHubSummary>;
 
@@ -17,7 +18,7 @@ export default function WhatIfMap({ state, hubs, alertHubIds, selectedHubId, onS
   onSelectHub: (id: string) => void;
   isSimulated: boolean;
 }) {
-  const { policyConfig, mapMode, toggleForbiddenZone, toggleHighTrafficRoute } = useSimulation();
+  const { policyConfig, mapMode, toggleForbiddenZone, toggleHighTrafficRoute, runtime } = useSimulation();
   const style: StyleFunction = feature => {
     const id = feature?.properties?.id;
     if (id && policyConfig.forbiddenZones.includes(id)) return { color: '#df3348', weight: 8, opacity: 0.95 };
@@ -47,6 +48,12 @@ export default function WhatIfMap({ state, hubs, alertHubIds, selectedHubId, onS
     </div>
     <CampusRealMap hubs={hubs} selectedHubId={selectedHubId} alertHubIds={alertHubIds} onSelectHub={onSelectHub}>
       <GeoJSON key={roadKey} data={roadCollection} style={style} onEachFeature={onEachFeature} />
+      {runtime?.inTransit.map(vehicle => {
+        const position = transitPosition(vehicle);
+        return position && <CircleMarker key={vehicle.vehicleId} center={position} radius={6} pathOptions={{ color: '#fff', weight: 2, fillColor: '#176e52', fillOpacity: 1 }}>
+          <Tooltip>{vehicle.vehicleCode} → {state.hubs.find(hub => hub.id === vehicle.toHubId)?.name}</Tooltip>
+        </CircleMarker>;
+      })}
     </CampusRealMap>
     <div className="whatif-map-legend" aria-label="Chú giải tuyến mô phỏng">
       <span><i className="whatif-road-swatch default" /> Tuyến mẫu</span>

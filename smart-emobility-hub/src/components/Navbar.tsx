@@ -38,7 +38,6 @@ export default function Navbar() {
             <NavLink to="/routes">Lộ trình</NavLink>
             {session && 
             <>
-              <NavLink to="/whatif"><FlaskConical size={15} /> Mô phỏng kịch bản</NavLink>
               <NavLink to="/charging">Chỗ đỗ & Sạc</NavLink>
               <NavLink to="/my-activity">Lịch sử đặt xe</NavLink>
             </>}

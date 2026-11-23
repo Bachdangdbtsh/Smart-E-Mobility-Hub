@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import type { FeatureCollection, LineString } from 'geojson';
 import type { Layer, StyleFunction } from 'leaflet';
@@ -17,6 +17,8 @@ import type { RoadProperties } from '../../services/roadNetwork';
 
 vi.mock('../../components/CampusRealMap', () => ({ default: ({ children }: { children: ReactNode }) => <div>{children}</div> }));
 vi.mock('react-leaflet', () => ({
+  CircleMarker: ({ children }: { children: ReactNode }) => <span>{children}</span>,
+  Tooltip: ({ children }: { children: ReactNode }) => <span>{children}</span>,
   GeoJSON: ({ data, style, onEachFeature }: {
     data: FeatureCollection<LineString, RoadProperties>;
     style: StyleFunction;
@@ -79,13 +81,14 @@ describe('What-If page rendering with saved snapshots', () => {
     expect(screen.getByText('Đường đông (1)')).toBeInTheDocument();
   });
 
-  it('opens dispatch on Start and updates the live per-Hub comparison', () => {
+  it('starts autonomous simulation and still allows a manual dispatch', () => {
     renderWhatIf();
     fireEvent.click(screen.getByRole('button', { name: 'Bắt đầu' }));
-    expect(screen.getByRole('dialog', { name: 'Điều phối trong mô phỏng' })).toBeInTheDocument();
-    expect(screen.getByText(/Chưa có thay đổi: hãy dùng/)).toBeInTheDocument();
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(screen.getByText('Xe đang di chuyển')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Áp dụng (Apply)' })).toBeDisabled();
 
+    fireEvent.click(screen.getByRole('button', { name: 'Điều phối thử' }));
     const dialog = screen.getByRole('dialog');
     fireEvent.change(within(dialog).getByRole('combobox', { name: 'Hub gửi' }), { target: { value: 'ktx-a' } });
     fireEvent.change(within(dialog).getByRole('combobox', { name: 'Hub nhận' }), { target: { value: 'metro' } });
@@ -102,17 +105,29 @@ describe('What-If page rendering with saved snapshots', () => {
     expect(screen.getByRole('button', { name: 'Áp dụng (Apply)' })).toBeEnabled();
   });
 
+  it('advances the persisted virtual clock without opening dispatch', async () => {
+    renderWhatIf();
+    fireEvent.click(screen.getByRole('button', { name: 'Bắt đầu' }));
+    await waitFor(() => {
+      const saved = JSON.parse(localStorage.getItem(SIMULATION_STORAGE_KEY) ?? '{}');
+      expect(saved.runtime?.virtualSeconds).toBeGreaterThan(7 * 3600);
+      expect(saved.runtime?.journeyLog.length).toBeGreaterThan(0);
+    }, { timeout: 3000 });
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(screen.getByText('Nhật ký hành trình')).toBeInTheDocument();
+  });
+
   it('shows a policy violation immediately while running without changing any Hub', () => {
     renderWhatIf();
     fireEvent.click(screen.getByRole('button', { name: 'Chọn tuyến cấm' }));
     fireEvent.click(screen.getByRole('button', { name: 'Tuyến R3' }));
     fireEvent.click(screen.getByRole('button', { name: 'Bắt đầu' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Điều phối thử' }));
     const dialog = screen.getByRole('dialog');
     fireEvent.change(within(dialog).getByRole('combobox', { name: 'Hub gửi' }), { target: { value: 'ktx-a' } });
     fireEvent.change(within(dialog).getByRole('combobox', { name: 'Hub nhận' }), { target: { value: 'bach-khoa' } });
     fireEvent.click(within(dialog).getByRole('button', { name: 'Chạy thử' }));
     expect(within(dialog).getByRole('alert')).toHaveTextContent('tuyến cấm R3');
-    expect(screen.getByText(/Chưa có xe nào được chuyển/)).toBeInTheDocument();
     expect(screen.getByText('50.000 ₫ phí vi phạm')).toBeInTheDocument();
     expect(screen.getAllByRole('table')).toHaveLength(1);
   });
@@ -120,10 +135,11 @@ describe('What-If page rendering with saved snapshots', () => {
   it('does not charge a policy fee for an incomplete dispatch form', () => {
     renderWhatIf();
     fireEvent.click(screen.getByRole('button', { name: 'Bắt đầu' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Điều phối thử' }));
     const dialog = screen.getByRole('dialog');
     fireEvent.click(within(dialog).getByRole('button', { name: 'Chạy thử' }));
     expect(within(dialog).getByRole('alert')).toHaveTextContent('Hub gửi và Hub nhận hợp lệ');
     expect(screen.getByText('0 ₫ phí vi phạm')).toBeInTheDocument();
-    expect(screen.getByText(/Chưa có thay đổi: hãy dùng/)).toBeInTheDocument();
+    expect(screen.getByText('Xe đang di chuyển')).toBeInTheDocument();
   });
 });

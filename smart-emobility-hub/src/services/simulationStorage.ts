@@ -1,7 +1,8 @@
 import type { AppState } from '../types/models';
 import { parsePolicyConfig, type PolicyConfig } from './policyEngine';
+import type { SimulationRuntime } from './simulationRunner';
 export const SIMULATION_STORAGE_KEY = 'smartSimState';
-export interface SimulationSnapshot { beforeState: AppState; simState: AppState; policyConfig: PolicyConfig; mode: 'manual' | 'auto'; }
+export interface SimulationSnapshot { beforeState: AppState; simState: AppState; policyConfig: PolicyConfig; mode: 'manual' | 'auto'; runtime?: SimulationRuntime; }
 export function saveSimulationSnapshot(snapshot: SimulationSnapshot): void { localStorage.setItem(SIMULATION_STORAGE_KEY, JSON.stringify(snapshot)); }
 export function loadSimulationSnapshot(): SimulationSnapshot | null {
   try {
@@ -16,6 +17,7 @@ export function loadSimulationSnapshot(): SimulationSnapshot | null {
       simState: snapshot.simState,
       policyConfig: parsePolicyConfig(snapshot.policyConfig),
       mode: snapshot.mode === 'auto' ? 'auto' : 'manual',
+      runtime: snapshot.runtime && typeof snapshot.runtime.virtualSeconds === 'number' && Array.isArray(snapshot.runtime.inTransit) ? snapshot.runtime : undefined,
     };
   } catch {
     return null;
