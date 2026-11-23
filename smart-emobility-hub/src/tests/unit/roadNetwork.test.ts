@@ -5,10 +5,10 @@ import { PolicyEngine } from '../../services/policyEngine';
 import { distanceBetween } from '../../services/realRouteService';
 import { createInitialState } from '../../store/persistence';
 
-describe('What-If minimum spanning road network', () => {
-  it('is a connected, acyclic tree covering every demo Hub', () => {
+describe('What-If road network with alternative Hub links', () => {
+  it('connects every Hub and offers more routes than the minimum spanning tree', () => {
     expect(roadCollection.type).toBe('FeatureCollection');
-    expect(sampleRoads).toHaveLength(demoHubs.length - 1);
+    expect(sampleRoads.length).toBeGreaterThan(demoHubs.length - 1);
     expect(new Set(sampleRoads.map(road => road.properties.id)).size).toBe(sampleRoads.length);
     for (const from of demoHubs) {
       for (const to of demoHubs) {
@@ -18,7 +18,7 @@ describe('What-If minimum spanning road network', () => {
     }
   });
 
-  it('uses routed geometry and the minimum total OSRM distance, not straight Hub links', () => {
+  it('uses routed geometry while preserving the original minimum spanning routes', () => {
     const { hubIds, distanceMatrixMeters, source } = roadCollection.metadata;
     expect(source).toContain('routed-foot');
     expect(hubIds).toEqual(demoHubs.map(hub => hub.id));
@@ -54,16 +54,16 @@ describe('What-If minimum spanning road network', () => {
       expect(road.properties.distanceMeters).toBeCloseTo(distanceMatrixMeters[hubIds.indexOf(from.id)][hubIds.indexOf(to.id)], 1);
       expect(road.properties.distanceMeters).toBeGreaterThanOrEqual(distanceBetween({ lat: from.lat!, lng: from.lng! }, { lat: to.lat!, lng: to.lng! }) - 1);
       expect(road.properties.roadNames).toBeInstanceOf(Array);
-      return total + road.properties.distanceMeters;
+      return total + (Number(road.properties.id.slice(1)) <= 11 ? road.properties.distanceMeters : 0);
     }, 0);
     expect(actualLength).toBeCloseTo(minimumLength, 4);
   });
 
-  it('includes remote Hubs in the policy route, so marked segments affect dispatch', () => {
-    expect(getRoadsOnRoute('metro', 'khsk')).toContain('R9');
-    expect(getRoadsOnRoute('metro', 'ktx-b')).toContain('R11');
+  it('uses new direct links in route finding and policy checks', () => {
+    expect(getRoadsOnRoute('bach-khoa', 'khxhnv-a')).toEqual(['R12']);
+    expect(getRoadsOnRoute('metro', 'thu-vien')).toEqual(['R27']);
     const state = createInitialState();
-    expect(new PolicyEngine({ forbiddenZones: ['R9'] }).canTransfer(state, 'metro', 'khsk', 1)?.message).toContain('R9');
-    expect(new PolicyEngine({ highTrafficRoutes: ['R11'] }).canTransfer(state, 'metro', 'ktx-b', 1)?.message).toContain('R11');
+    expect(new PolicyEngine({ forbiddenZones: ['R12'] }).canTransfer(state, 'bach-khoa', 'khxhnv-a', 1)?.message).toContain('R12');
+    expect(new PolicyEngine({ highTrafficRoutes: ['R27'] }).canTransfer(state, 'metro', 'thu-vien', 1)?.message).toContain('R27');
   });
 });

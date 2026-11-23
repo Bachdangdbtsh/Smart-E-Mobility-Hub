@@ -90,12 +90,15 @@ export function SimulationProvider({ children }: { children: ReactNode }) {
     if (timerRef.current) {
       window.clearInterval(timerRef.current);
     }
+    const freshState = structuredClone(state);
+    freshState.violationLog = [];
+    freshState.totalViolationFee = 0;
     const next: SimulationSnapshot = {
-      beforeState: structuredClone(state),
-      simState: structuredClone(state),
+      beforeState: structuredClone(freshState),
+      simState: structuredClone(freshState),
       policyConfig,
       mode: manualApply ? 'manual' : 'auto',
-      runtime: createSimulationRuntime(state),
+      runtime: createSimulationRuntime(freshState),
     };
     commitSnapshot(next);
     setRemainingMs(durationMs);

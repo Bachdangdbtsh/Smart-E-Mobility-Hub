@@ -52,6 +52,7 @@ export default function SimulationControls({ onDispatch, onStart, map }: { onDis
   const { running, remainingMs, mode, start, stop, simState, policyConfig, configurePolicy, mapMode, setMapMode, toggleForbiddenZone, toggleHighTrafficRoute } = useSimulation();
   const [minutes, setMinutes] = useState('2');
   const [manual, setManual] = useState(true);
+  const [selectedRoadId, setSelectedRoadId] = useState(sampleRoads[0]?.properties.id ?? '');
   const activePreset = Object.entries(PRESETS).find(([, preset]) => JSON.stringify(preset) === JSON.stringify(policyConfig))?.[0] ?? '';
 
   const submit = () => {
@@ -192,6 +193,16 @@ export default function SimulationControls({ onDispatch, onStart, map }: { onDis
             <button type="button" className={`whatif-map-mode${mapMode === 'highTraffic' ? ' active traffic' : ''}`} aria-pressed={mapMode === 'highTraffic'} disabled={running} onClick={() => setMapMode(mapMode === 'highTraffic' ? null : 'highTraffic')}><TrafficCone size={17} /> Chọn tuyến đông đúc</button>
             {mapMode && <p className="whatif-map-instruction" role="status">Nhấp vào một tuyến màu trên bản đồ để {mapMode === 'forbidden' ? 'đánh dấu hoặc bỏ đánh dấu đường cấm' : 'đánh dấu hoặc bỏ đánh dấu đường đông đúc'}.</p>}
             {mapMode && <button type="button" className="whatif-map-cancel" onClick={() => setMapMode(null)}>Thoát chế độ chọn</button>}
+            <div className="whatif-road-catalog">
+              <label htmlFor="whatif-road-select">Danh sách tuyến nối Hub ({sampleRoads.length})</label>
+              <select id="whatif-road-select" value={selectedRoadId} onChange={event => setSelectedRoadId(event.target.value)} disabled={running}>
+                {sampleRoads.map(road => <option key={road.properties.id} value={road.properties.id}>{road.properties.id} · {road.properties.name} ({(road.properties.distanceMeters / 1000).toFixed(1)} km)</option>)}
+              </select>
+              <div>
+                <button type="button" disabled={running || !selectedRoadId} onClick={() => toggleForbiddenZone(selectedRoadId)}>{policyConfig.forbiddenZones.includes(selectedRoadId) ? 'Bỏ đường cấm' : 'Đánh dấu cấm'}</button>
+                <button type="button" disabled={running || !selectedRoadId} onClick={() => toggleHighTrafficRoute(selectedRoadId)}>{policyConfig.highTrafficRoutes.includes(selectedRoadId) ? 'Bỏ đường đông' : 'Đánh dấu đông đúc'}</button>
+              </div>
+            </div>
             <div className="whatif-road-selections">
               <div><strong>Đường cấm ({policyConfig.forbiddenZones.length})</strong>{policyConfig.forbiddenZones.length ? policyConfig.forbiddenZones.map(id => <button key={id} type="button" disabled={running} onClick={() => toggleForbiddenZone(id)} title="Bỏ đánh dấu đường cấm">{id} · {sampleRoads.find(road => road.properties.id === id)?.properties.name ?? id} ×</button>) : <small>Chưa chọn</small>}</div>
               <div><strong>Đường đông ({policyConfig.highTrafficRoutes.length})</strong>{policyConfig.highTrafficRoutes.length ? policyConfig.highTrafficRoutes.map(id => <button key={id} type="button" disabled={running} onClick={() => toggleHighTrafficRoute(id)} title="Bỏ đánh dấu đường đông">{id} · {sampleRoads.find(road => road.properties.id === id)?.properties.name ?? id} ×</button>) : <small>Chưa chọn</small>}</div>

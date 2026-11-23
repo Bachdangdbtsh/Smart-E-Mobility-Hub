@@ -50,13 +50,14 @@ describe('operator dashboard', () => {
     renderOperator();
     fireEvent.click(screen.getByRole('button', { name: 'Điều phối phương tiện' }));
     const dialog = screen.getByRole('dialog', { name: 'Điều phối phương tiện' });
-    fireEvent.change(within(dialog).getByLabelText('Hub gửi'), { target: { value: 'ktx-a' } });
+    fireEvent.change(within(dialog).getByLabelText('Hub gửi'), { target: { value: 'bach-khoa' } });
     fireEvent.change(within(dialog).getByLabelText('Hub nhận'), { target: { value: 'metro' } });
-    fireEvent.change(within(dialog).getByLabelText('Số xe chuyển'), { target: { value: '3' } });
+    fireEvent.change(within(dialog).getByLabelText('Số xe chuyển'), { target: { value: '2' } });
     fireEvent.click(within(dialog).getByRole('button', { name: 'Xác nhận' }));
-    expect(within(dialog).getByRole('alert')).toHaveTextContent('chỉ có 2 xe khả dụng');
+    expect(within(dialog).getByRole('alert')).toHaveTextContent('chỉ có 1 xe khả dụng');
     expect(JSON.parse(localStorage.getItem(APP_STORAGE_KEY) ?? 'null')).toBeNull();
 
+    fireEvent.change(within(dialog).getByLabelText('Hub gửi'), { target: { value: 'ktx-a' } });
     fireEvent.change(within(dialog).getByLabelText('Số xe chuyển'), { target: { value: '1' } });
     fireEvent.click(within(dialog).getByRole('button', { name: 'Xác nhận' }));
     expect(screen.queryByRole('dialog', { name: 'Điều phối phương tiện' })).not.toBeInTheDocument();
@@ -65,6 +66,6 @@ describe('operator dashboard', () => {
     const saved = JSON.parse(localStorage.getItem(APP_STORAGE_KEY)!);
     expect(saved.parkingUsageByHub['ktx-a'].occupiedParkingSlots).toBe(14);
     expect(saved.parkingUsageByHub.metro.occupiedParkingSlots).toBe(37);
-    expect(saved.vehicles.filter((vehicle: { currentHubId: string }) => vehicle.currentHubId === 'metro')).toHaveLength(3);
+    expect(saved.vehicles.filter((vehicle: { currentHubId: string }) => vehicle.currentHubId === 'metro')).toHaveLength(6);
   });
 });

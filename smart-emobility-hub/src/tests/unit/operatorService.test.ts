@@ -7,12 +7,13 @@ import { createInitialState, loadAppState, saveAppState } from '../../store/pers
 describe('operator vehicle relocation', () => {
   it('rejects missing or equal hubs, invalid count, and unavailable vehicles without changing state', () => {
     const state = createInitialState();
+    const tooManyVehicles = getHubSummary(state, state.hubs.find(hub => hub.id === 'ktx-a')!).availableVehicles + 1;
     for (const command of [
       { fromHubId: 'missing', toHubId: 'metro', count: 1 },
       { fromHubId: 'metro', toHubId: 'metro', count: 1 },
       { fromHubId: 'ktx-a', toHubId: 'metro', count: 0 },
       { fromHubId: 'ktx-a', toHubId: 'metro', count: 1.5 },
-      { fromHubId: 'ktx-a', toHubId: 'metro', count: 3 },
+      { fromHubId: 'ktx-a', toHubId: 'metro', count: tooManyVehicles },
     ]) {
       const result = relocateVehicles(state, command);
       expect(result.error).toBeTruthy();

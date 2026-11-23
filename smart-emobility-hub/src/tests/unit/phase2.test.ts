@@ -14,7 +14,7 @@ describe('Phase 2 campus data', () => {
 
   it('uses current store availability for search and journey suggestions', () => {
     const state = createInitialState();
-    expect(searchHubs(state, 'Ký túc xá', 'VEHICLES')).toHaveLength(1);
+    expect(searchHubs(state, 'Ký túc xá', 'VEHICLES')).toHaveLength(2);
     const metro = state.hubs.find(hub => hub.id === 'metro')!;
     expect(getHubSummary(state, metro).freeParking).toBe(metro.totalParkingSlots - 37);
     const journey = getElectricJourney(state, 'metro', 'ktx-a');

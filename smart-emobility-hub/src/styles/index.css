@@ -16,6 +16,7 @@
 .brand-copy{display:flex;flex-direction:column;gap:2px}.brand-copy strong{font-size:13px}.brand-copy small{font-family:Inter,Arial,sans-serif;font-size:9px;font-weight:400;color:#929aa4;letter-spacing:0}.brand>.brand-tag{margin-left:-4px}
 .brand-icon,.login-icon{border-radius:7px;background:#171d29;width:33px;height:33px}
 .navbar nav a{font-weight:500;color:#657081;padding:21px 0;border-bottom-width:2px}.navbar nav a.active{color:#171d29;border-color:#171d29}
+.navbar nav a{gap:7px;white-space:nowrap}.navbar nav a>svg{flex:none}.nav-icon{position:relative;display:inline-block;flex:none;width:19px;height:19px;overflow:hidden}.nav-icon img{position:absolute;left:50%;top:50%;width:19px;height:19px;max-width:none;object-fit:contain;transform:translate(-50%,-50%)}.nav-icon-zoom img{width:41px;height:41px}
 .account-name{color:#293243}.account-name small{color:#77808c}.icon-button{background:#fff;border:1px solid #e1e5ea;color:#303c4b}
 .button{background:#171d29;border-color:#171d29;border-radius:7px}.button:hover{background:#303b4d}.button-light,.button-outline{background:#fff;color:#171d29;border-color:#d7dce2}.button-light:hover,.button-outline:hover{background:#f4f6f8;color:#171d29}
 .eyebrow{color:#6c7582;font-size:11px;letter-spacing:.17em}
@@ -219,6 +220,11 @@ main.container{padding-top:0;padding-bottom:46px}
 .whatif-road-selections strong { min-width: 115px; font-size: 11px; color: #243b31; }
 .whatif-road-selections small { color: #819089; font-size: 11px; }
 .whatif-road-selections button { padding: 4px 7px; border: 1px solid #d7e3db; border-radius: 5px; background: #fff; color: #385149; font-size: 11px; }
+.whatif-road-catalog { grid-column: 1 / -1; display: grid; gap: 8px; }
+.whatif-road-catalog select { width: 100%; min-width: 0; padding: 9px 12px; border: 1px solid #cbdad2; border-radius: 8px; background: #fff; color: #172033; font-size: 12px; }
+.whatif-road-catalog > div { display: flex; flex-wrap: wrap; gap: 8px; }
+.whatif-road-catalog button { padding: 8px 10px; border: 1px solid #cbdad2; border-radius: 8px; background: #fff; color: #24405a; font-size: 12px; font-weight: 700; }
+.whatif-road-catalog button:disabled { opacity: .6; cursor: not-allowed; }
 .whatif-advanced-panel label, .whatif-params-grid label { display: grid; align-content: start; gap: 6px; min-width: 0; font-size: 12px; font-weight: 600; color: #243b31; }
 .whatif-advanced-panel input, .whatif-params-grid input { width: 100%; min-width: 0; padding: 9px 12px; border: 1px solid #cbdad2; border-radius: 8px; background: #fff; color: #172033; font-size: 13px; }
 .whatif-param-note { margin-top: 16px; display: flex; align-items: flex-start; gap: 8px; padding: 10px 14px; background: #f4f8f6; border-radius: 8px; border: 1px solid #daeae1; font-size: 12px; color: #2f4e3f; line-height: 1.5; }

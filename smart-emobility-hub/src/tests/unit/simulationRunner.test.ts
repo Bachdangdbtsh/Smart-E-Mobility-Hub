@@ -48,4 +48,16 @@ describe('autonomous What-If runner', () => {
     expect(settled.state.vehicles.filter(vehicle => vehicle.status === 'IN_USE' && !vehicle.currentHubId))
       .toHaveLength(live.vehicles.filter(vehicle => vehicle.status === 'IN_USE' && !vehicle.currentHubId).length);
   });
+
+  it('gives the three main Hubs more departures within one run', () => {
+    let state = createInitialState();
+    let runtime = createSimulationRuntime(state, 7);
+    for (let tick = 0; tick < 240; tick++) ({ state, runtime } = advanceSimulation(state, runtime, defaultPolicyConfig));
+    for (const hubId of ['metro', 'ktx-a', 'ktx-b']) {
+      expect(runtime.departuresByHub[hubId]).toBe(4);
+    }
+    for (const hub of state.hubs.filter(hub => !['metro', 'ktx-a', 'ktx-b'].includes(hub.id))) {
+      expect(runtime.departuresByHub[hub.id] ?? 0).toBeLessThanOrEqual(2);
+    }
+  });
 });

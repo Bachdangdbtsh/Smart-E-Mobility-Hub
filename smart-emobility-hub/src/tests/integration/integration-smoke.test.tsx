@@ -23,6 +23,18 @@ describe('login flow', () => {
     saveSession(createSession(demoUsers.find(user => user.role === 'OPERATOR')!, false));
     renderApp('/operator');
     expect(within(screen.getByRole('navigation', { name: 'Điều hướng chính' })).getByRole('link', { name: 'Mô phỏng kịch bản' })).toHaveAttribute('href', '/whatif');
+    expect(within(screen.getByRole('navigation', { name: 'Điều hướng chính' })).getByRole('link', { name: 'Quản lý Hub Network' }).querySelector('img')).toHaveAttribute('src', '/icons/management.png');
+    expect(within(screen.getByRole('navigation', { name: 'Điều hướng chính' })).getByRole('link', { name: 'Trang chủ' }).querySelector('img')).toHaveAttribute('src', '/icons/home.png');
+  });
+
+  it('shows an icon before every customer navigation feature', () => {
+    saveSession(createSession(demoUsers.find(user => user.role === 'STUDENT')!, false));
+    renderApp('/');
+    const navigation = screen.getByRole('navigation', { name: 'Điều hướng chính' });
+    for (const [label, icon] of [['Trang chủ', 'home'], ['Tìm Hub', 'search'], ['Lộ trình', 'route'], ['Lịch sử đặt xe', 'history']]) {
+      expect(within(navigation).getByRole('link', { name: label }).querySelector('img')).toHaveAttribute('src', `/icons/${icon}.png`);
+    }
+    expect(within(navigation).getByRole('link', { name: 'Chỗ đỗ & Sạc' }).querySelector('svg')).not.toBeNull();
   });
 
   it('rejects an expired remembered session on a guarded route', async () => {

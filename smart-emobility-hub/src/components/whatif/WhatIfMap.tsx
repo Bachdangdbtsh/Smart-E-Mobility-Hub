@@ -21,9 +21,9 @@ export default function WhatIfMap({ state, hubs, alertHubIds, selectedHubId, onS
   const { policyConfig, mapMode, toggleForbiddenZone, toggleHighTrafficRoute, runtime } = useSimulation();
   const style: StyleFunction = feature => {
     const id = feature?.properties?.id;
-    if (id && policyConfig.forbiddenZones.includes(id)) return { color: '#df3348', weight: 8, opacity: 0.95 };
-    if (id && policyConfig.highTrafficRoutes.includes(id)) return { color: '#e3a008', weight: 8, opacity: 0.95 };
-    return { color: '#2563a5', weight: 9, opacity: 0.78, lineCap: 'round' };
+    if (id && policyConfig.forbiddenZones.includes(id)) return { color: '#df3348', weight: 7, opacity: 0.95 };
+    if (id && policyConfig.highTrafficRoutes.includes(id)) return { color: '#e3a008', weight: 7, opacity: 0.95 };
+    return { color: '#2563a5', weight: 5, opacity: 0.7, lineCap: 'round' };
   };
   const onEachFeature = (feature: Feature, layer: Layer) => {
     const { id, name, distanceMeters, roadNames } = feature.properties as RoadProperties;

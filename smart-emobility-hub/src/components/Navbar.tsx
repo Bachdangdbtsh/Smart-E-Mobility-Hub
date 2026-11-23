@@ -1,11 +1,15 @@
 import { useState } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
-import { FlaskConical, LogOut, UserRound, Zap } from 'lucide-react';
+import { BatteryCharging, FlaskConical, LogIn, LogOut, UserRound, Zap } from 'lucide-react';
 import { useAuth } from '../store/authContext';
 import { useAppStore } from '../store/appStore';
 import ConfirmDialog from './ConfirmDialog';
 
 const roleNames = { STUDENT: 'Sinh viên', PERSONAL_OWNER: 'Chủ xe cá nhân', OPERATOR: 'Người vận hành' };
+
+function NavIcon({ name, zoom = false }: { name: 'management' | 'home' | 'search' | 'route' | 'history'; zoom?: boolean }) {
+  return <span className={`nav-icon${zoom ? ' nav-icon-zoom' : ''}`} aria-hidden="true"><img src={`/icons/${name}.png`} alt="" /></span>;
+}
 
 export default function Navbar() {
   const { session, user, logout } = useAuth();
@@ -27,19 +31,19 @@ export default function Navbar() {
         </Link>
         <nav aria-label="Điều hướng chính">{session?.role === 'OPERATOR' ? 
           <>
-            <NavLink to="/operator">Tổng quan</NavLink>
+            <NavLink to="/operator"><NavIcon name="management" /> Quản lý Hub Network</NavLink>
             <NavLink to="/whatif"><FlaskConical size={15} /> Mô phỏng kịch bản</NavLink>
-            <NavLink to="/" end>Trang chủ</NavLink>
+            <NavLink to="/" end><NavIcon name="home" /> Trang chủ</NavLink>
           </> 
           : 
           <>
-            <NavLink to="/" end>Trang chủ</NavLink>
-            <NavLink to="/hubs" end>Tìm Hub</NavLink>
-            <NavLink to="/routes">Lộ trình</NavLink>
+            <NavLink to="/" end><NavIcon name="home" /> Trang chủ</NavLink>
+            <NavLink to="/hubs" end><NavIcon name="search" zoom /> Tìm Hub</NavLink>
+            <NavLink to="/routes"><NavIcon name="route" /> Lộ trình</NavLink>
             {session && 
             <>
-              <NavLink to="/charging">Chỗ đỗ & Sạc</NavLink>
-              <NavLink to="/my-activity">Lịch sử đặt xe</NavLink>
+              <NavLink to="/charging"><BatteryCharging size={18} aria-hidden="true" /> Chỗ đỗ & Sạc</NavLink>
+              <NavLink to="/my-activity"><NavIcon name="history"/> Lịch sử đặt xe</NavLink>
             </>}
           </>}
         </nav>
@@ -52,7 +56,7 @@ export default function Navbar() {
             </button>
           </> 
           : 
-          <Link className="button button-small" to="/login">Đăng nhập</Link>}
+          <Link className="button button-small" to="/login"><LogIn size={16} aria-hidden="true" /> Đăng nhập</Link>}
         </div>
       </div>
     </header>

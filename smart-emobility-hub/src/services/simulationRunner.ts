@@ -28,6 +28,7 @@ export type SimulationRuntime = {
   parkingAlerts: string[];
   chargingAlerts: string[];
   journeyLog: JourneyEvent[];
+  departuresByHub: Record<string, number>;
 };
 
 export function createSimulationRuntime(state: AppState, seed = Date.now()): SimulationRuntime {
@@ -36,7 +37,7 @@ export function createSimulationRuntime(state: AppState, seed = Date.now()): Sim
     inTransit: [], charging: [], chargingQueue: [],
     visitedHubs: Object.fromEntries(state.vehicles.map(vehicle => [vehicle.id, vehicle.currentHubId ? { [vehicle.currentHubId]: 1 } : {}])),
     completedTrips: 0, forbiddenEntries: 0, trafficTraversals: 0, trafficSeconds: 0, trafficDelaySeconds: 0,
-    parkingAlerts: [], chargingAlerts: [], journeyLog: [],
+    parkingAlerts: [], chargingAlerts: [], journeyLog: [], departuresByHub: {},
   };
 }
 
@@ -178,9 +179,14 @@ function tickTransit(state: AppState, runtime: SimulationRuntime, policy: Policy
 }
 
 function spawnTrips(state: AppState, runtime: SimulationRuntime, policy: PolicyConfig) {
+  runtime.departuresByHub ??= {};
   for (const vehicle of state.vehicles) {
-    if (!isRentable(vehicle) || !vehicle.currentHubId || random(runtime) >= 0.08) continue;
+    if (!isRentable(vehicle) || !vehicle.currentHubId) continue;
     const origin = vehicle.currentHubId;
+    const priority = origin === 'ktx-a' || origin === 'ktx-b' || origin === 'metro';
+    // Give the three large origins roughly two more departures than other Hubs per run.
+    if ((runtime.departuresByHub[origin] ?? 0) >= (priority ? 4 : 2)) continue;
+    if (random(runtime) >= (priority ? 0.25 : 0.08)) continue;
     const candidates = state.hubs.filter(hub => hub.status === 'ACTIVE' && hub.id !== origin
       && (runtime.visitedHubs[vehicle.id]?.[hub.id] ?? 0) < 2
       && getHubSummary(state, hub).freeParking > runtime.inTransit.filter(item => item.toHubId === hub.id).length);
@@ -193,6 +199,7 @@ function spawnTrips(state: AppState, runtime: SimulationRuntime, policy: PolicyC
     vehicle.currentHubId = null;
     usageChange(state, origin, -1);
     runtime.inTransit.push(transit);
+    runtime.departuresByHub[origin] = (runtime.departuresByHub[origin] ?? 0) + 1;
     log(runtime, 'depart', `${vehicle.code} rời ${state.hubs.find(hub => hub.id === origin)?.name ?? origin} đến ${destination.name}.`, vehicle.code);
     enterSegment(state, runtime, transit, policy);
   }

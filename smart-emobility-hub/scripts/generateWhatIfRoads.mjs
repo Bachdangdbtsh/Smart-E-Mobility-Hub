@@ -1,10 +1,11 @@
-import { writeFile } from 'node:fs/promises';
+import { readFile, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { demoHubs } from '../src/data/demoHubs.ts';
 
 // Match the routing profile used by the User's "Chỉ đường" feature.
 const ROUTING_BASE = 'https://routing.openstreetmap.de/routed-foot';
 const OUTPUT = fileURLToPath(new URL('../src/assets/roads.geojson', import.meta.url));
+const previous = JSON.parse(await readFile(OUTPUT, 'utf8'));
 const ROAD_IDS = new Map([
   ['khtn|ptnk', 'R1'],
   ['cntt|khxhnv-a', 'R2'],
@@ -62,20 +63,40 @@ function findTree(distances) {
 const hubs = demoHubs.filter(hub => Number.isFinite(hub.lat) && Number.isFinite(hub.lng));
 if (hubs.length !== demoHubs.length) throw new Error('Thiếu tọa độ Hub.');
 const coordinates = hubs.map(hub => `${hub.lng},${hub.lat}`).join(';');
-const tableUrl = new URL(`${ROUTING_BASE}/table/v1/driving/${coordinates}`);
-tableUrl.searchParams.set('annotations', 'distance');
-const { distances } = await request(tableUrl);
+let distances = previous.metadata?.distanceMatrixMeters;
+if (process.argv.includes('--refresh-matrix')) {
+  const tableUrl = new URL(`${ROUTING_BASE}/table/v1/driving/${coordinates}`);
+  tableUrl.searchParams.set('annotations', 'distance');
+  ({ distances } = await request(tableUrl));
+}
 if (distances?.length !== hubs.length || distances.some(row => row?.length !== hubs.length)) {
   throw new Error('Ma trận khoảng cách OSRM không hợp lệ.');
 }
 
 const tree = findTree(distances);
+const selectedPairs = new Set(tree.map(({ from, to }) => pairKey(hubs[from].id, hubs[to].id)));
+// Keep the minimum spanning tree, then add each Hub's three closest routed neighbors.
+for (let from = 0; from < hubs.length; from++) {
+  const neighbors = hubs.map((_, to) => ({ to, distance: Math.min(distances[from][to], distances[to][from]) }))
+    .filter(({ to, distance }) => to !== from && Number.isFinite(distance))
+    .sort((a, b) => a.distance - b.distance)
+    .slice(0, 3);
+  for (const { to } of neighbors) selectedPairs.add(pairKey(hubs[from].id, hubs[to].id));
+}
+const cachedFeatures = new Map(previous.features.map(feature => [pairKey(feature.properties.fromHubId, feature.properties.toHubId), feature]));
+const extraPairs = [...selectedPairs].filter(key => !ROAD_IDS.has(key)).sort();
+extraPairs.forEach((key, index) => ROAD_IDS.set(key, `R${12 + index}`));
 const features = [];
-for (const { from, to } of tree) {
-  const start = hubs[from];
-  const end = hubs[to];
-  const id = ROAD_IDS.get(pairKey(start.id, end.id));
+for (const key of selectedPairs) {
+  const [fromId, toId] = key.split('|');
+  const start = hubs.find(hub => hub.id === fromId);
+  const end = hubs.find(hub => hub.id === toId);
+  const id = ROAD_IDS.get(key);
   if (!id) throw new Error(`Cây khung thay đổi ở ${start.id} – ${end.id}; cần gán ID tuyến ổn định.`);
+  if (cachedFeatures.has(key)) {
+    features.push(cachedFeatures.get(key));
+    continue;
+  }
   const url = new URL(`${ROUTING_BASE}/route/v1/driving/${start.lng},${start.lat};${end.lng},${end.lat}`);
   url.searchParams.set('overview', 'full');
   url.searchParams.set('geometries', 'geojson');

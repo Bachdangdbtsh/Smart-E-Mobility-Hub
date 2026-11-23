@@ -39,10 +39,14 @@ export function loadAppState(storage: Storage = localStorage): { state: AppState
       ? { ...port, status: 'AVAILABLE' as const } : port);
     const savedPortIds = new Set(chargingPorts.map(port => port.id));
     chargingPorts.push(...demoPorts.filter(port => !savedPortIds.has(port.id)));
+    const vehicles = [...value.vehicles];
+    const savedVehicleIds = new Set(vehicles.map(vehicle => vehicle.id));
+    vehicles.push(...demoVehicles.filter(vehicle => !savedVehicleIds.has(vehicle.id)));
     return {
       state: {
         ...value,
         hubs,
+        vehicles,
         chargingPorts,
         parkingUsageByHub: { ...demoParkingUsage, ...value.parkingUsageByHub },
       },

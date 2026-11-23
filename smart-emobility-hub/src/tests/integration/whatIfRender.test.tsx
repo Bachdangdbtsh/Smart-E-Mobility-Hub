@@ -11,7 +11,7 @@ import { defaultPolicyConfig } from '../../services/policyEngine';
 import { SIMULATION_STORAGE_KEY } from '../../services/simulationStorage';
 import { AppStoreProvider } from '../../store/appStore';
 import { AuthProvider } from '../../store/authContext';
-import { createInitialState } from '../../store/persistence';
+import { APP_STORAGE_KEY, createInitialState } from '../../store/persistence';
 import { SimulationProvider } from '../../store/simulationContext';
 import type { RoadProperties } from '../../services/roadNetwork';
 
@@ -36,6 +36,21 @@ function renderWhatIf() {
 }
 
 describe('What-If page rendering with saved snapshots', () => {
+  it('starts a fresh run without the previous run records or fees', () => {
+    const state = createInitialState();
+    state.violationLog = [{ id: 'old', action: 'transfer', message: 'Previous run', fee: 50000, createdAt: new Date().toISOString() }];
+    state.totalViolationFee = 50000;
+    localStorage.setItem(APP_STORAGE_KEY, JSON.stringify(state));
+    localStorage.setItem(SIMULATION_STORAGE_KEY, JSON.stringify({ beforeState: state, simState: state, policyConfig: defaultPolicyConfig, mode: 'manual' }));
+    renderWhatIf();
+    fireEvent.click(screen.getByRole('button', { name: /Bắt đầu/ }));
+    const saved = JSON.parse(localStorage.getItem(SIMULATION_STORAGE_KEY) ?? '{}');
+    expect(saved.beforeState.violationLog).toEqual([]);
+    expect(saved.simState.violationLog).toEqual([]);
+    expect(saved.simState.totalViolationFee).toBe(0);
+    expect(saved.runtime.journeyLog).toEqual([]);
+    expect(saved.runtime.completedTrips).toBe(0);
+  });
   it('restores an older snapshot whose policy lacks recently added route fields', () => {
     const state = createInitialState();
     const olderPolicy = Object.fromEntries(Object.entries(defaultPolicyConfig).filter(([key]) => !['forbiddenZones', 'highTrafficRoutes'].includes(key)));
@@ -79,6 +94,18 @@ describe('What-If page rendering with saved snapshots', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Thoát chế độ chọn' }));
     fireEvent.click(road());
     expect(screen.getByText('Đường đông (1)')).toBeInTheDocument();
+  });
+
+  it('marks an added Hub link from the route list even when lines overlap on the map', () => {
+    renderWhatIf();
+    fireEvent.change(screen.getByLabelText('Danh sách tuyến nối Hub (27)'), { target: { value: 'R12' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Đánh dấu cấm' }));
+    expect(screen.getByText('Đường cấm (1)')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Tuyến R12' })).toHaveAttribute('data-color', '#df3348');
+    fireEvent.click(screen.getByRole('button', { name: 'Đánh dấu đông đúc' }));
+    expect(screen.getByText('Đường cấm (0)')).toBeInTheDocument();
+    expect(screen.getByText('Đường đông (1)')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Tuyến R12' })).toHaveAttribute('data-color', '#e3a008');
   });
 
   it('starts autonomous simulation and still allows a manual dispatch', () => {
