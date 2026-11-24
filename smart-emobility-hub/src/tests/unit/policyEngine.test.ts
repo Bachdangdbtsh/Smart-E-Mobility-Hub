@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { createInitialState } from '../../store/persistence';
-import { PolicyEngine } from '../../services/policyEngine';
+import { defaultPolicyConfig, parsePolicyConfig, PolicyEngine } from '../../services/policyEngine';
 import { relocateVehicles } from '../../services/operatorService';
 describe('What-If policy engine', () => {
   it('returns a violation and fee when transfer policy is exceeded', () => {
@@ -19,11 +19,26 @@ describe('What-If policy engine', () => {
     expect(forbidden.isRouteHighTraffic('R3')).toBe(false);
     const blocked = relocateVehicles(state, command, forbidden);
     expect(blocked.violation?.message).toContain('tuyến cấm R3');
-    expect(blocked.violation?.fee).toBe(50000);
+    expect(blocked.violation?.fee).toBe(250000);
+    expect(blocked.violation?.action).toBe('forbiddenRoad');
     expect(blocked.state).toBe(state);
 
     const congested = new PolicyEngine({ highTrafficRoutes: ['R3'] });
     expect(congested.isRouteHighTraffic('R3')).toBe(true);
     expect(relocateVehicles(state, command, congested).violation?.message).toContain('tuyến đông đúc R3');
+  });
+
+  it('uses the configured forbidden-road fee separately from the transfer fee', () => {
+    const state = createInitialState();
+    const engine = new PolicyEngine({ forbiddenZones: ['R3'], violationFees: { ...defaultPolicyConfig.violationFees, forbiddenRoad: 275000 } });
+    const blocked = relocateVehicles(state, { fromHubId: 'ktx-a', toHubId: 'bach-khoa', count: 1 }, engine);
+    expect(blocked.violation?.fee).toBe(275000);
+    expect(engine.calcViolationFee('transfer')).toBe(50000);
+  });
+
+  it('restores the 250,000 ₫ default for older policies without a forbidden-road fee', () => {
+    const legacyFees = { transfer: 50000, rental: 30000, charging: 20000 };
+    const restored = parsePolicyConfig({ violationFees: legacyFees });
+    expect(restored.violationFees.forbiddenRoad).toBe(250000);
   });
 });

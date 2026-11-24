@@ -5,12 +5,12 @@ import { ArrowRight } from "lucide-react";
 const galleryImages = [
   {
     src: "/mobiebike.jpg",
-    title: "MobieBike",
+    title: "Smart E - Mobility Hub",
     alt: "Người dùng xe đạp chia sẻ tại trạm",
   },
   {
     src: "/base64-177357155125875677431-17736363531991931562108.jpeg",
-    title: "Xe điện chia sẻ",
+    title: "Người dùng hài lòng với chất lượng xe điện",
     alt: "Người dùng xe điện trong khuôn viên",
   },
   {
@@ -25,7 +25,7 @@ const galleryImages = [
   },
   {
     src: "/edit-edit-toan-canh-lang-dai-hoc-tphcm-17843880552772137654224.webp",
-    title: "Toàn cảnh ĐHQG-HCM",
+    title: "Toàn cảnh Khu đô thị ĐHQG-HCM",
     alt: "Toàn cảnh khu đô thị ĐHQG-HCM",
   },
 ] as const;
@@ -45,11 +45,11 @@ export default function HomePage() {
   return (
     <>
       <section className="home-intro">
-        <span className="eyebrow">SMART E-MOBILITY HUB / CAMPUS ĐHQG-HCM</span>
+        <span className="eyebrow">SMART E-MOBILITY HUB / KHU ĐÔ THỊ ĐHQG-HCM</span>
         <h1>
-          Di chuyển thông minh
+          Di chuyển xanh
           <br />
-          cho một campus xanh.
+          vì một môi trường xanh.
         </h1>
         <p>
           Khám phá nền tảng kết nối phương tiện điện, điểm đỗ và trạm sạc trong
@@ -66,7 +66,7 @@ export default function HomePage() {
         <div className="gallery-heading">
           <div>
             <span className="eyebrow">KHÔNG GIAN DI CHUYỂN XANH</span>
-            <h2>Campus trong chuyển động</h2>
+            <h2>Hãy trải nghiệm Smart E - Mobility Hub ngay!</h2>
           </div>
           <span>
             {String(activeImage + 1).padStart(2, "0")} /{" "}

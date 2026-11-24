@@ -17,6 +17,7 @@
 .brand-icon,.login-icon{border-radius:7px;background:#171d29;width:33px;height:33px}
 .navbar nav a{font-weight:500;color:#657081;padding:21px 0;border-bottom-width:2px}.navbar nav a.active{color:#171d29;border-color:#171d29}
 .navbar nav a{gap:7px;white-space:nowrap}.navbar nav a>svg{flex:none}.nav-icon{position:relative;display:inline-block;flex:none;width:19px;height:19px;overflow:hidden}.nav-icon img{position:absolute;left:50%;top:50%;width:19px;height:19px;max-width:none;object-fit:contain;transform:translate(-50%,-50%)}.nav-icon-zoom img{width:41px;height:41px}
+.nav-icon-management img{left:45%;top:48%;width:36px;height:36px}
 .account-name{color:#293243}.account-name small{color:#77808c}.icon-button{background:#fff;border:1px solid #e1e5ea;color:#303c4b}
 .button{background:#171d29;border-color:#171d29;border-radius:7px}.button:hover{background:#303b4d}.button-light,.button-outline{background:#fff;color:#171d29;border-color:#d7dce2}.button-light:hover,.button-outline:hover{background:#f4f6f8;color:#171d29}
 .eyebrow{color:#6c7582;font-size:11px;letter-spacing:.17em}
@@ -203,6 +204,25 @@ main.container{padding-top:0;padding-bottom:46px}
 .preset-chip { padding: 6px 12px; font-size: 12px; font-weight: 600; border: 1px solid #c9ded3; background: #f4faf6; border-radius: 20px; color: #1a6b4a; transition: all 0.15s ease; cursor: pointer; }
 .preset-chip:hover { background: #e2f4ea; border-color: #1a6b4a; }
 .preset-chip.active { background: #182033; color: white; border-color: #182033; }
+.preset-custom { display: inline-flex; align-items: stretch; overflow: hidden; border: 1px solid #c9ded3; border-radius: 20px; background: #f4faf6; }
+.preset-custom .preset-chip { border: 0; border-radius: 0; }
+.preset-custom.active .preset-chip, .preset-custom.active .preset-remove { background: #182033; color: #fff; }
+.preset-remove { display: inline-grid; place-items: center; width: 26px; padding: 0; border: 0; border-left: 1px solid #c9ded3; background: #f4faf6; color: #1a6b4a; }
+.preset-remove:hover { background: #ffecef; color: #a9172b; }
+.preset-custom.active .preset-remove:hover { background: #a9172b; color: #fff; }
+.preset-remove:disabled { opacity: .55; cursor: not-allowed; }
+.preset-add { display: inline-flex; align-items: center; gap: 4px; border-style: dashed; }
+.preset-add:disabled { opacity: .55; cursor: not-allowed; }
+.whatif-custom-modal { width: min(100%, 720px); max-height: min(90vh, 800px); overflow-y: auto; }
+.whatif-custom-modal form { display: grid; gap: 16px; margin-top: 18px; }
+.whatif-custom-modal .whatif-custom-name { display: grid; gap: 6px; font-size: 12px; font-weight: 600; color: #243b31; }
+.whatif-custom-name input { width: 100%; padding: 9px 12px; border: 1px solid #cbdad2; border-radius: 8px; }
+.whatif-custom-modal fieldset { min-width: 0; margin: 0; padding: 14px; border: 1px solid #e0e9e3; border-radius: 10px; }
+.whatif-custom-modal legend { padding: 0 5px; font-size: 13px; font-weight: 700; color: #243b31; }
+.whatif-custom-roads { display: grid; gap: 8px; max-height: 200px; overflow-y: auto; }
+.whatif-custom-roads label { display: grid; grid-template-columns: minmax(0, 1fr) 130px; gap: 8px; align-items: center; font-size: 12px; color: #243b31; }
+.whatif-custom-roads select { min-width: 0; padding: 7px; border: 1px solid #cbdad2; border-radius: 8px; background: #fff; }
+@media(max-width:600px){.whatif-custom-roads label{grid-template-columns:1fr}}
 .whatif-setting-group { min-width: 0; padding: 16px; border: 1px solid #e0e9e3; border-radius: 10px; background: #fafcfb; }
 .whatif-setting-group h3 { margin: 0 0 14px; color: #243b31; font-size: 13px; }
 .whatif-policy-panel > .whatif-setting-group { margin-top: 16px; }
@@ -259,4 +279,58 @@ main.container{padding-top:0;padding-bottom:46px}
   .operator-kpis > div { padding: 12px; }
   .operator-table-section, .operator-alerts { padding: 14px; }
   .operator-map .campus-real-map, .operator-map .campus-real-map-canvas { min-height: 350px; }
+}
+
+/* Keep the operator and user workspaces comfortable at 100% desktop zoom. */
+@media (min-width: 901px) {
+  .container { width: min(1160px, calc(100% - 48px)); }
+  main.container { padding-bottom: 36px; }
+
+  .nav-inner { min-height: 60px; gap: 22px; }
+  .navbar nav { gap: 18px; }
+  .navbar nav a { padding: 18px 0; font-size: 13px; }
+  .account-name { font-size: 12px; }
+  .icon-button { width: 36px; height: 36px; }
+  .button { padding: 10px 16px; font-size: 13px; }
+  .button-small { padding: 8px 12px; }
+  .card, .hub-card { padding: 19px; }
+
+  .home-intro { max-width: 700px; margin: 48px auto 40px; }
+  .home-intro h1 { font-size: clamp(36px, 4.3vw, 54px); margin: 13px 0; }
+  .home-intro p { max-width: 560px; font-size: 14px; margin-bottom: 22px; }
+  .gallery-heading { margin-bottom: 15px; }
+  .gallery-heading h2 { font-size: 21px; }
+  .gallery-track { height: clamp(280px, 30vw, 390px); }
+
+  .page-heading { margin: 24px 0 18px; }
+  .page-heading h1, .detail-header h1 { font-size: 25px; }
+  .discovery-layout { min-height: 550px; }
+  .campus-real-map, .campus-real-map-canvas { min-height: 550px; }
+  .hub-panel { padding: 17px; }
+  .route-layout { min-height: 480px; }
+  .route-layout .campus-real-map, .route-layout .campus-real-map-canvas { min-height: 480px; }
+  .route-result { padding: 20px; }
+  .charging-layout { gap: 15px; }
+  .charging-form select { padding: 10px 12px; }
+
+  .operator-kpis { gap: 10px; margin-bottom: 15px; }
+  .operator-kpis > div { padding: 14px; }
+  .operator-kpis strong { font-size: 21px; }
+  .operator-map .campus-real-map, .operator-map .campus-real-map-canvas { min-height: 400px; }
+  .operator-alerts, .operator-table-section { padding: 17px; }
+  .operator-alert-item { padding: 10px; }
+  .operator-table th, .operator-table td { padding: 10px 8px; }
+
+  .whatif-controls, .whatif-result { margin-top: 15px; }
+  .whatif-controls h2, .whatif-result h2 { font-size: 18px; }
+  .whatif-control-grid { gap: 13px; margin-top: 17px; }
+  .whatif-control-grid input { padding: 9px 11px; }
+  .whatif-scenario-layout { gap: 16px; margin-top: 19px; padding-top: 19px; }
+  .whatif-policy-title { font-size: 17px; }
+  .whatif-setting-group { padding: 13px; }
+  .whatif-policy-panel > .whatif-setting-group { margin-top: 13px; }
+}
+
+@media (min-width: 1001px) {
+  .whatif-map-panel .campus-real-map, .whatif-map-panel .campus-real-map-canvas { min-height: 500px; }
 }

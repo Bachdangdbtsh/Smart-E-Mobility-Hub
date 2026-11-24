@@ -1,8 +1,10 @@
 import { useState, type ReactNode } from 'react';
-import { Sliders, Sparkles, AlertCircle, Ban, TrafficCone } from 'lucide-react';
+import { Sliders, Sparkles, AlertCircle, Ban, TrafficCone, Plus, X } from 'lucide-react';
 import { useSimulation } from '../../store/simulationContext';
 import type { PolicyConfig } from '../../services/policyEngine';
+import { loadCustomScenarios, saveCustomScenarios } from '../../services/customScenarios';
 import { sampleRoads } from '../../services/roadNetwork';
+import CustomScenarioModal from './CustomScenarioModal';
 
 const PRESETS: Record<string, PolicyConfig> = {
   campus: {
@@ -11,7 +13,7 @@ const PRESETS: Record<string, PolicyConfig> = {
     maxRentalMinutes: 60,
     maxPasscodeAttempts: 5,
     freeChargingMinutes: 30,
-    violationFees: { transfer: 50000, rental: 30000, charging: 20000 },
+    violationFees: { transfer: 50000, rental: 30000, charging: 20000, forbiddenRoad: 250000 },
     forbiddenZones: [],
     highTrafficRoutes: [],
   },
@@ -21,7 +23,7 @@ const PRESETS: Record<string, PolicyConfig> = {
     maxRentalMinutes: 45,
     maxPasscodeAttempts: 5,
     freeChargingMinutes: 20,
-    violationFees: { transfer: 80000, rental: 50000, charging: 30000 },
+    violationFees: { transfer: 80000, rental: 50000, charging: 30000, forbiddenRoad: 250000 },
     forbiddenZones: [],
     highTrafficRoutes: [],
   },
@@ -31,7 +33,7 @@ const PRESETS: Record<string, PolicyConfig> = {
     maxRentalMinutes: 90,
     maxPasscodeAttempts: 5,
     freeChargingMinutes: 45,
-    violationFees: { transfer: 40000, rental: 25000, charging: 15000 },
+    violationFees: { transfer: 40000, rental: 25000, charging: 15000, forbiddenRoad: 250000 },
     forbiddenZones: [],
     highTrafficRoutes: [],
   },
@@ -41,7 +43,7 @@ const PRESETS: Record<string, PolicyConfig> = {
     maxRentalMinutes: 30,
     maxPasscodeAttempts: 3,
     freeChargingMinutes: 60,
-    violationFees: { transfer: 60000, rental: 40000, charging: 50000 },
+    violationFees: { transfer: 60000, rental: 40000, charging: 50000, forbiddenRoad: 250000 },
     forbiddenZones: [],
     highTrafficRoutes: [],
   },
@@ -53,7 +55,10 @@ export default function SimulationControls({ onDispatch, onStart, map }: { onDis
   const [minutes, setMinutes] = useState('2');
   const [manual, setManual] = useState(true);
   const [selectedRoadId, setSelectedRoadId] = useState(sampleRoads[0]?.properties.id ?? '');
-  const activePreset = Object.entries(PRESETS).find(([, preset]) => JSON.stringify(preset) === JSON.stringify(policyConfig))?.[0] ?? '';
+  const [customScenarios, setCustomScenarios] = useState(loadCustomScenarios);
+  const [customModalOpen, setCustomModalOpen] = useState(false);
+  const activePreset = Object.entries(PRESETS).find(([, preset]) => JSON.stringify(preset) === JSON.stringify(policyConfig))?.[0]
+    ?? customScenarios.find(({ policy }) => JSON.stringify(policy) === JSON.stringify(policyConfig))?.id ?? '';
 
   const submit = () => {
     start(Math.min(5, Math.max(1, Number(minutes) || 1)) * 60_000, manual);
@@ -64,6 +69,23 @@ export default function SimulationControls({ onDispatch, onStart, map }: { onDis
     configurePolicy(PRESETS[key]);
   };
 
+  const addCustomScenario = (policy: PolicyConfig) => {
+    const next = [...customScenarios, { id: crypto.randomUUID(), policy }];
+    saveCustomScenarios(next);
+    setCustomScenarios(next);
+    configurePolicy(policy);
+    setCustomModalOpen(false);
+  };
+
+  const removeCustomScenario = (id: string) => {
+    const scenario = customScenarios.find(item => item.id === id);
+    if (!scenario) return;
+    const next = customScenarios.filter(item => item.id !== id);
+    saveCustomScenarios(next);
+    setCustomScenarios(next);
+    if (policyConfig.name === scenario.policy.name) configurePolicy(PRESETS.campus);
+  };
+
   const handleFieldChange = (field: keyof PolicyConfig, value: number) => {
     configurePolicy({
       ...policyConfig,
@@ -71,7 +93,7 @@ export default function SimulationControls({ onDispatch, onStart, map }: { onDis
     });
   };
 
-  const handleFeeChange = (key: 'transfer' | 'rental' | 'charging', value: number) => {
+  const handleFeeChange = (key: keyof PolicyConfig['violationFees'], value: number) => {
     configurePolicy({
       ...policyConfig,
       violationFees: {
@@ -183,6 +205,15 @@ export default function SimulationControls({ onDispatch, onStart, map }: { onDis
               disabled={running}
             >
               Ưu tiên Sạc điện
+            </button>
+            {customScenarios.map(({ id, policy }) => <span key={id} className={`preset-custom${activePreset === id ? ' active' : ''}`}>
+              <button type="button" className="preset-chip" onClick={() => configurePolicy(policy)} disabled={running}>{policy.name}</button>
+              <button type="button" className="preset-remove" aria-label={`Xóa kịch bản ${policy.name}`} title={`Xóa kịch bản ${policy.name}`} onClick={() => removeCustomScenario(id)} disabled={running}>
+                <X size={13} aria-hidden="true" />
+              </button>
+            </span>)}
+            <button type="button" className="preset-chip preset-add" aria-label="Thêm kịch bản" title="Thêm kịch bản" onClick={() => setCustomModalOpen(true)} disabled={running}>
+              <Plus size={16} aria-hidden="true" /> Thêm
             </button>
           </div>
 
@@ -303,17 +334,34 @@ export default function SimulationControls({ onDispatch, onStart, map }: { onDis
               disabled={running}
             />
           </label>
+          <label>
+            Phí phạt đi vào đường cấm (₫)
+            <input
+              type="number"
+              step="5000"
+              min="0"
+              value={policyConfig.violationFees.forbiddenRoad}
+              onChange={e => handleFeeChange('forbiddenRoad', Number(e.target.value))}
+              disabled={running}
+            />
+          </label>
         </div>
         </div>
 
         <div className="whatif-param-note">
           <AlertCircle size={14} />
           <span>
-            Chính sách đang áp dụng: <strong>{policyConfig.name}</strong>. Khi thực hiện điều phối trong mô phỏng, nếu vượt quá <strong>{policyConfig.maxTransferCount} xe/lần</strong> sẽ ghi nhận vi phạm với mức phạt <strong>{policyConfig.violationFees.transfer.toLocaleString('vi-VN')} ₫</strong>.
+            Chính sách đang áp dụng: <strong>{policyConfig.name}</strong>. Khi thực hiện điều phối trong mô phỏng, nếu vượt quá <strong>{policyConfig.maxTransferCount} xe/lần</strong> sẽ ghi nhận vi phạm với mức phạt <strong>{policyConfig.violationFees.transfer.toLocaleString('vi-VN')} ₫</strong>. Mỗi lần đi vào đường cấm bị phạt <strong>{policyConfig.violationFees.forbiddenRoad.toLocaleString('vi-VN')} ₫</strong>.
           </span>
         </div>
       </div>
       </div>
+      {customModalOpen && <CustomScenarioModal
+        initialPolicy={policyConfig}
+        existingNames={[...Object.values(PRESETS).map(preset => preset.name), ...customScenarios.map(scenario => scenario.policy.name)]}
+        onConfirm={addCustomScenario}
+        onClose={() => setCustomModalOpen(false)}
+      />}
     </section>
   );
 }

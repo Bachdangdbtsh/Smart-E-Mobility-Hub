@@ -40,7 +40,8 @@ describe('autonomous What-If runner', () => {
     for (let tick = 0; tick < 240; tick++) ({ state, runtime } = advanceSimulation(state, runtime, policy));
     expect(runtime.forbiddenEntries).toBeGreaterThan(0);
     expect(state.violationLog?.length).toBe(runtime.forbiddenEntries);
-    expect(state.totalViolationFee).toBe(runtime.forbiddenEntries * policy.violationFees.transfer);
+    expect(state.totalViolationFee).toBe(runtime.forbiddenEntries * policy.violationFees.forbiddenRoad);
+    expect(state.violationLog?.every(violation => violation.fee === 250000 && violation.action === 'forbiddenRoad')).toBe(true);
     expect(runtime.trafficDelaySeconds).toBeGreaterThan(0);
     expect(live.totalViolationFee ?? 0).toBe(0);
     const settled = settleSimulation(state, runtime);

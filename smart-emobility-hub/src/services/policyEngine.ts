@@ -7,7 +7,7 @@ export interface PolicyConfig {
   maxRentalMinutes: number;
   maxPasscodeAttempts: number;
   freeChargingMinutes: number;
-  violationFees: { transfer: number; rental: number; charging: number };
+  violationFees: { transfer: number; rental: number; charging: number; forbiddenRoad: number };
   forbiddenZones: string[];
   highTrafficRoutes: string[];
 }
@@ -18,7 +18,7 @@ export const defaultPolicyConfig: PolicyConfig = {
   maxRentalMinutes: 60,
   maxPasscodeAttempts: 5,
   freeChargingMinutes: 30,
-  violationFees: { transfer: 50000, rental: 30000, charging: 20000 },
+  violationFees: { transfer: 50000, rental: 30000, charging: 20000, forbiddenRoad: 250000 },
   forbiddenZones: [],
   highTrafficRoutes: [],
 };
@@ -37,7 +37,7 @@ export class PolicyEngine {
     if (!from || !to) return this.violation('transfer', 'Hub gửi hoặc Hub nhận không tồn tại.');
     const routeIds = getRoadsOnRoute(fromHubId, toHubId);
     const forbidden = routeIds.find(id => this.isZoneForbidden(id));
-    if (forbidden) return this.violation('transfer', `Kịch bản điều phối đi qua tuyến cấm ${forbidden}.`);
+    if (forbidden) return this.violation('forbiddenRoad', `Kịch bản điều phối đi qua tuyến cấm ${forbidden}.`);
     const congested = routeIds.find(id => this.isRouteHighTraffic(id));
     if (congested) return this.violation('transfer', `Kịch bản điều phối đi qua tuyến đông đúc ${congested}.`);
     return undefined;
@@ -55,6 +55,7 @@ export function parsePolicyConfig(value: unknown): PolicyConfig {
   if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('Policy JSON không hợp lệ.');
   const input = value as Partial<PolicyConfig>;
   if (input.maxTransferCount !== undefined && (!Number.isInteger(input.maxTransferCount) || input.maxTransferCount < 1)) throw new Error('maxTransferCount phải là số nguyên dương.');
+  if (input.violationFees?.forbiddenRoad !== undefined && (!Number.isSafeInteger(input.violationFees.forbiddenRoad) || input.violationFees.forbiddenRoad < 0)) throw new Error('Phí vào đường cấm phải là số nguyên không âm.');
   const config = new PolicyEngine(input).config;
   if (!Array.isArray(config.forbiddenZones) || !config.forbiddenZones.every(item => typeof item === 'string')
     || !Array.isArray(config.highTrafficRoutes) || !config.highTrafficRoutes.every(item => typeof item === 'string')

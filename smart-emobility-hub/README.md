@@ -56,6 +56,28 @@ Email/mật khẩu so khớp với seed trong TypeScript, không phải xác th�
 
 Phiên mặc định kéo dài 2 giờ và nằm trong `sessionStorage`; chọn **Ghi nhớ đăng nhập** tạo phiên 7 ngày trong `localStorage`. Cả hai được kiểm tra thời hạn khi tải trang và chuyển route. Đăng xuất chỉ xóa phiên, giữ dữ liệu giao dịch. Dữ liệu ứng dụng lưu tại key `smart-hub-mvp:v2` và có thể khôi phục từ seed bằng nút ở chân trang sau xác nhận. Các tab cùng origin nhận thay đổi qua sự kiện `storage`, nhưng prototype không bảo đảm giao dịch đồng thời hoặc đồng bộ giữa thiết bị/trình duyệt khác nhau và không bảo vệ khỏi việc sửa `localStorage`.
 
+## Chạy bằng Docker
+
+Cần Docker và Docker Compose. Từ thư mục dự án, chạy:
+
+```bash
+docker compose up --build -d
+```
+
+Mở `http://localhost:8080`. Để đổi cổng trên máy chủ, đặt biến `PORT` trước khi chạy Compose (ví dụ `PORT=3000 docker compose up --build -d` trên Linux/macOS hoặc `$env:PORT=3000; docker compose up --build -d` trong PowerShell). Dừng ứng dụng bằng `docker compose down`.
+
+Docker build ứng dụng với Node.js 22 rồi Nginx phục vụ bản tĩnh. Sau khi sửa code, chạy lại `docker compose up --build -d` để cập nhật image; reload trang không tự lấy code mới từ máy. Cấu hình Nginx hỗ trợ tải trực tiếp các đường dẫn như `/hubs` và `/operator`.
+
+Khi phát triển và muốn thấy thay đổi ngay sau khi lưu file, chạy:
+
+```bash
+docker compose -f compose.dev.yaml up --build
+```
+
+Mở `http://localhost:5173`. Compose dành cho phát triển chạy Vite và gắn các thư mục nguồn vào container. Dừng bằng `Ctrl+C` rồi `docker compose -f compose.dev.yaml down`. Nếu thay đổi dependencies hoặc cấu hình Vite, hãy build lại container.
+
+Dữ liệu demo và phiên đăng nhập vẫn được lưu trong trình duyệt theo origin; container không có database hoặc volume dữ liệu. Bản đồ và tính tuyến cần trình duyệt truy cập được các dịch vụ OpenStreetMap công khai.
+
 ## Kiểm tra cục bộ và CI
 
 ```bash

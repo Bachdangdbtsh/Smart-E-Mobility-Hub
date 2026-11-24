@@ -1,0 +1,11 @@
+node_modules
+dist
+coverage
+.git
+.github
+.vite
+*.tsbuildinfo
+*.log
+Student - wireframe
+Operator-wireframe
+src/tests

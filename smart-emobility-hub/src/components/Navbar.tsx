@@ -8,7 +8,7 @@ import ConfirmDialog from './ConfirmDialog';
 const roleNames = { STUDENT: 'Sinh viên', PERSONAL_OWNER: 'Chủ xe cá nhân', OPERATOR: 'Người vận hành' };
 
 function NavIcon({ name, zoom = false }: { name: 'management' | 'home' | 'search' | 'route' | 'history'; zoom?: boolean }) {
-  return <span className={`nav-icon${zoom ? ' nav-icon-zoom' : ''}`} aria-hidden="true"><img src={`/icons/${name}.png`} alt="" /></span>;
+  return <span className={`nav-icon${zoom ? ' nav-icon-zoom' : ''}${name === 'management' ? ' nav-icon-management' : ''}`} aria-hidden="true"><img src={`/icons/${name}.${name === 'management' ? 'webp' : 'png'}`} alt="" /></span>;
 }
 
 export default function Navbar() {

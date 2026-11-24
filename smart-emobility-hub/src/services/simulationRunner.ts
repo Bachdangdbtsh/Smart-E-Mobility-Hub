@@ -72,9 +72,9 @@ function enterSegment(state: AppState, runtime: SimulationRuntime, transit: Tran
   const segment = transit.segments[transit.segmentIndex];
   if (!segment || !policy.forbiddenZones.includes(segment.roadId)) return;
   const road = sampleRoads.find(item => item.properties.id === segment.roadId)?.properties;
-  const fee = policy.violationFees.transfer;
+  const fee = policy.violationFees.forbiddenRoad;
   const message = `${transit.vehicleCode} đi vào đường cấm ${segment.roadId} (${road?.name ?? segment.roadId}) lúc ${formatVirtualTime(runtime.virtualSeconds)}.`;
-  state.violationLog = [...(state.violationLog ?? []), { id: `sim-${runtime.journeyLog.length}-${transit.vehicleId}-${segment.roadId}`, action: 'transfer', message, fee, createdAt: new Date().toISOString() }];
+  state.violationLog = [...(state.violationLog ?? []), { id: `sim-${runtime.journeyLog.length}-${transit.vehicleId}-${segment.roadId}`, action: 'forbiddenRoad', message, fee, createdAt: new Date().toISOString() }];
   state.totalViolationFee = (state.totalViolationFee ?? 0) + fee;
   runtime.forbiddenEntries++;
   log(runtime, 'forbidden', message, transit.vehicleCode);

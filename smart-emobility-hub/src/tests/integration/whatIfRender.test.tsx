@@ -8,6 +8,7 @@ import App from '../../App';
 import { demoUsers } from '../../data/demoUsers';
 import { createSession, saveSession } from '../../services/authService';
 import { defaultPolicyConfig } from '../../services/policyEngine';
+import { CUSTOM_SCENARIOS_KEY } from '../../services/customScenarios';
 import { SIMULATION_STORAGE_KEY } from '../../services/simulationStorage';
 import { AppStoreProvider } from '../../store/appStore';
 import { AuthProvider } from '../../store/authContext';
@@ -32,7 +33,7 @@ vi.mock('react-leaflet', () => ({
 
 function renderWhatIf() {
   saveSession(createSession(demoUsers.find(user => user.role === 'OPERATOR')!, false));
-  render(<AppStoreProvider><AuthProvider><MemoryRouter initialEntries={['/whatif']}><SimulationProvider><App /></SimulationProvider></MemoryRouter></AuthProvider></AppStoreProvider>);
+  return render(<AppStoreProvider><AuthProvider><MemoryRouter initialEntries={['/whatif']}><SimulationProvider><App /></SimulationProvider></MemoryRouter></AuthProvider></AppStoreProvider>);
 }
 
 describe('What-If page rendering with saved snapshots', () => {
@@ -73,6 +74,46 @@ describe('What-If page rendering with saved snapshots', () => {
     renderWhatIf();
     expect(screen.getByRole('heading', { name: 'Mô phỏng Kịch bản' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Bắt đầu' })).toBeInTheDocument();
+  });
+
+  it('lets the operator change the forbidden-road fine before starting', () => {
+    renderWhatIf();
+    const fine = screen.getByRole('spinbutton', { name: 'Phí phạt đi vào đường cấm (₫)' });
+    expect(fine).toHaveValue(250000);
+    fireEvent.change(fine, { target: { value: '275000' } });
+    expect(fine).toHaveValue(275000);
+    expect(screen.getByText('275.000 ₫')).toBeInTheDocument();
+  });
+
+  it('adds a complete custom scenario after the presets and restores it after reload', () => {
+    const view = renderWhatIf();
+    fireEvent.click(screen.getByRole('button', { name: 'Thêm kịch bản' }));
+    const dialog = screen.getByRole('dialog', { name: 'Thêm kịch bản tùy chỉnh' });
+    fireEvent.change(within(dialog).getByRole('textbox', { name: 'Tên kịch bản' }), { target: { value: 'Giờ tan học' } });
+    fireEvent.change(within(dialog).getByRole('spinbutton', { name: 'Chuyển xe tối đa / lần' }), { target: { value: '7' } });
+    fireEvent.change(within(dialog).getByRole('spinbutton', { name: 'Phí phạt đi vào đường cấm (₫)' }), { target: { value: '300000' } });
+    fireEvent.change(within(dialog).getByRole('combobox', { name: 'Trạng thái tuyến R3' }), { target: { value: 'forbidden' } });
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Xác nhận thêm' }));
+
+    const customButton = screen.getByRole('button', { name: 'Giờ tan học' });
+    expect(customButton.parentElement?.nextElementSibling).toBe(screen.getByRole('button', { name: 'Thêm kịch bản' }));
+    expect(customButton.parentElement).toHaveClass('active');
+    expect(screen.getByRole('button', { name: 'Xóa kịch bản Giờ tan học' })).toBeInTheDocument();
+    expect(screen.getByRole('spinbutton', { name: 'Chuyển xe tối đa / lần' })).toHaveValue(7);
+    expect(screen.getByRole('spinbutton', { name: 'Phí phạt đi vào đường cấm (₫)' })).toHaveValue(300000);
+    expect(screen.getByText('Đường cấm (1)')).toBeInTheDocument();
+    expect(JSON.parse(localStorage.getItem(CUSTOM_SCENARIOS_KEY) ?? '[]')).toHaveLength(1);
+
+    view.unmount();
+    renderWhatIf();
+    fireEvent.click(screen.getByRole('button', { name: 'Giờ tan học' }));
+    expect(screen.getByRole('spinbutton', { name: 'Chuyển xe tối đa / lần' })).toHaveValue(7);
+    expect(screen.getByText('Đường cấm (1)')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Xóa kịch bản Giờ tan học' }));
+    expect(screen.queryByRole('button', { name: 'Giờ tan học' })).not.toBeInTheDocument();
+    expect(JSON.parse(localStorage.getItem(CUSTOM_SCENARIOS_KEY) ?? '[]')).toHaveLength(0);
+    expect(screen.getByRole('spinbutton', { name: 'Chuyển xe tối đa / lần' })).toHaveValue(3);
   });
 
   it('toggles a sample road between forbidden, congested, and unmarked on the map', () => {
@@ -155,7 +196,7 @@ describe('What-If page rendering with saved snapshots', () => {
     fireEvent.change(within(dialog).getByRole('combobox', { name: 'Hub nhận' }), { target: { value: 'bach-khoa' } });
     fireEvent.click(within(dialog).getByRole('button', { name: 'Chạy thử' }));
     expect(within(dialog).getByRole('alert')).toHaveTextContent('tuyến cấm R3');
-    expect(screen.getByText('50.000 ₫ phí vi phạm')).toBeInTheDocument();
+    expect(screen.getByText('250.000 ₫ phí vi phạm')).toBeInTheDocument();
     expect(screen.getAllByRole('table')).toHaveLength(1);
   });
 
