@@ -21,7 +21,7 @@ export default function ExplorePage() {
           <h1>Tìm Hub quanh bạn</h1>
           <p>Khám phá xe điện, chỗ đỗ và cổng sạc trong khu đô thị ĐHQG-HCM.</p>
         </div>
-        <Link className="button button-outline" to="/routes">
+        <Link className="button button-soft-blue" to="/routes">
           <Signpost size={17} /> Gợi ý lộ trình
         </Link>
       </div>

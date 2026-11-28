@@ -29,6 +29,26 @@ function MapViewport({ hubs, selectedHubId, currentPosition, approachCoordinates
   const map = useMap();
 
   useEffect(() => {
+    const syncSize = () => {
+      map.invalidateSize({ animate: false });
+    };
+    const rafId = window.requestAnimationFrame(syncSize);
+    const transitionTimer = window.setTimeout(syncSize, 520);
+    const container = map.getContainer();
+    let observer: ResizeObserver | null = null;
+    if (typeof ResizeObserver !== 'undefined' && container) {
+      observer = new ResizeObserver(syncSize);
+      observer.observe(container);
+    }
+    return () => {
+      window.cancelAnimationFrame(rafId);
+      window.clearTimeout(transitionTimer);
+      observer?.disconnect();
+    };
+  }, [map]);
+
+  useEffect(() => {
+    map.invalidateSize({ animate: false });
     const journeyCoordinates = [...(approachCoordinates ?? []), ...(routeCoordinates ?? [])];
     if (journeyCoordinates.length > 1) {
       map.fitBounds(journeyCoordinates, { padding: [48, 48] });

@@ -51,7 +51,8 @@ describe('login flow', () => {
     fireEvent.change(screen.getByLabelText('Email'), { target: { value: 'student@hcmut.edu.vn' } });
     fireEvent.change(screen.getByLabelText('Mật khẩu'), { target: { value: 'Demo123!' } });
     fireEvent.click(screen.getByRole('button', { name: 'Đăng nhập' }));
-    expect(await screen.findByRole('heading', { name: 'Đăng ký sạc' })).toBeInTheDocument();
+    expect(screen.getByText('Đang xác thực tài khoản')).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Đăng ký sạc' }, { timeout: 3000 })).toBeInTheDocument();
     expect(sessionStorage.getItem(SESSION_KEY)).not.toBeNull();
     view.unmount();
     renderApp('/charging');
@@ -60,5 +61,47 @@ describe('login flow', () => {
     fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Đăng xuất' }));
     await waitFor(() => expect(sessionStorage.getItem(SESSION_KEY)).toBeNull());
     expect(await screen.findByRole('heading', { name: 'Đăng nhập' })).toBeInTheDocument();
+  });
+
+  it('links HomePage CTA to /login for guest, /hubs for customer roles, and /operator for operator', () => {
+    const guestView = renderApp('/');
+    expect(screen.getByRole('link', { name: 'Bắt đầu trải nghiệm' })).toHaveAttribute('href', '/login');
+    guestView.unmount();
+
+    for (const [role, expectedHref] of [
+      ['STUDENT', '/hubs'],
+      ['PERSONAL_OWNER', '/hubs'],
+      ['OPERATOR', '/operator'],
+    ] as const) {
+      saveSession(createSession(demoUsers.find(user => user.role === role)!, false));
+      const view = renderApp('/');
+      expect(screen.getByRole('link', { name: 'Bắt đầu trải nghiệm' })).toHaveAttribute('href', expectedHref);
+      view.unmount();
+    }
+  });
+
+  it('applies directional sliding transitions for customer and operator navigation', () => {
+    saveSession(createSession(demoUsers.find(user => user.role === 'STUDENT')!, false));
+    const customerView = renderApp('/');
+    const getTransitionContainer = () => document.querySelector('.route-transition');
+    expect(getTransitionContainer()).toHaveAttribute('data-slide-direction', 'none');
+
+    fireEvent.click(within(screen.getByRole('navigation', { name: 'Điều hướng chính' })).getByRole('link', { name: 'Lịch sử đặt xe' }));
+    expect(getTransitionContainer()).toHaveAttribute('data-slide-direction', 'right-to-left');
+
+    fireEvent.click(within(screen.getByRole('navigation', { name: 'Điều hướng chính' })).getByRole('link', { name: 'Tìm Hub' }));
+    expect(getTransitionContainer()).toHaveAttribute('data-slide-direction', 'left-to-right');
+    customerView.unmount();
+
+    saveSession(createSession(demoUsers.find(user => user.role === 'OPERATOR')!, false));
+    const operatorView = renderApp('/');
+    expect(getTransitionContainer()).toHaveAttribute('data-slide-direction', 'none');
+
+    fireEvent.click(within(screen.getByRole('navigation', { name: 'Điều hướng chính' })).getByRole('link', { name: 'Quản lý Hub Network' }));
+    expect(getTransitionContainer()).toHaveAttribute('data-slide-direction', 'left-to-right');
+
+    fireEvent.click(within(screen.getByRole('navigation', { name: 'Điều hướng chính' })).getByRole('link', { name: 'Trang chủ' }));
+    expect(getTransitionContainer()).toHaveAttribute('data-slide-direction', 'right-to-left');
+    operatorView.unmount();
   });
 });

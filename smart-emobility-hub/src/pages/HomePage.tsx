@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
+import { useAuth } from "../store/authContext";
 
 const galleryImages = [
   {
@@ -31,8 +32,13 @@ const galleryImages = [
 ] as const;
 
 export default function HomePage() {
+  const { session } = useAuth();
   const [activeImage, setActiveImage] = useState(0);
   const [galleryPaused, setGalleryPaused] = useState(false);
+  let startPath = "/login";
+  if (session) {
+    startPath = session.role === "OPERATOR" ? "/operator" : "/hubs";
+  }
   useEffect(() => {
     if (galleryPaused) return;
     const timer = window.setInterval(
@@ -55,7 +61,7 @@ export default function HomePage() {
           Khám phá nền tảng kết nối phương tiện điện, điểm đỗ và trạm sạc trong
           khu đô thị ĐHQG-HCM.
         </p>
-        <Link className="button" to="/login">
+        <Link className="button" to={startPath}>
           Bắt đầu trải nghiệm <ArrowRight size={17} />
         </Link>
       </section>

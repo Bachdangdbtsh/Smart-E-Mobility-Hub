@@ -4,6 +4,7 @@ import {
   ArrowRight,
   Eye,
   EyeOff,
+  Loader2,
   LockKeyhole,
   Mail,
   ShieldCheck,
@@ -39,6 +40,8 @@ function validEmail(value: string): boolean {
   );
 }
 
+const AUTH_TRANSITION_MS = 2000;
+
 export default function LoginPage() {
   const { session, loginPassword, loginGoogle } = useAuth();
   const navigate = useNavigate();
@@ -51,14 +54,26 @@ export default function LoginPage() {
   const [passwordError, setPasswordError] = useState("");
   const [error, setError] = useState("");
   const [googleOpen, setGoogleOpen] = useState(false);
+  const [pendingDestination, setPendingDestination] = useState<string | null>(
+    null,
+  );
   const returnTo = params.get("returnTo") ?? "/";
   useEffect(() => {
-    if (session)
+    if (session && !pendingDestination)
       navigate(destinationFor(returnTo, session.role), { replace: true });
-  }, [session, navigate, returnTo]);
+  }, [session, pendingDestination, navigate, returnTo]);
+
+  useEffect(() => {
+    if (!pendingDestination) return;
+    const timer = window.setTimeout(() => {
+      navigate(pendingDestination, { replace: true });
+    }, AUTH_TRANSITION_MS);
+    return () => window.clearTimeout(timer);
+  }, [pendingDestination, navigate]);
 
   const submit = (event: FormEvent) => {
     event.preventDefault();
+    if (pendingDestination) return;
     const invalidEmail = !validEmail(email);
     const invalidPassword = password.length === 0;
     setEmailError(invalidEmail ? "Vui lòng nhập email hợp lệ." : "");
@@ -67,16 +82,15 @@ export default function LoginPage() {
     if (invalidEmail || invalidPassword) return;
     const result = loginPassword(email, password, rememberMe);
     if ("error" in result) setError(result.error);
-    else
-      navigate(destinationFor(returnTo, result.user.role), { replace: true });
+    else setPendingDestination(destinationFor(returnTo, result.user.role));
   };
 
   const selectGoogle = (account: string) => {
+    if (pendingDestination) return;
     setGoogleOpen(false);
     const result = loginGoogle(account, rememberMe);
     if ("error" in result) setError(result.error);
-    else
-      navigate(destinationFor(returnTo, result.user.role), { replace: true });
+    else setPendingDestination(destinationFor(returnTo, result.user.role));
   };
 
   return (
@@ -262,6 +276,18 @@ export default function LoginPage() {
             >
               Hủy
             </button>
+          </div>
+        </div>
+      )}
+      {pendingDestination && (
+        <div className="auth-loading-overlay" role="status" aria-live="polite">
+          <div className="auth-loading-card">
+            <Loader2
+              className="auth-loading-spinner"
+              size={38}
+              aria-hidden="true"
+            />
+            <p>Đang xác thực tài khoản</p>
           </div>
         </div>
       )}

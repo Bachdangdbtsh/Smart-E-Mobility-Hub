@@ -215,7 +215,7 @@ export default function RoutePlannerPage() {
             Đi từ vị trí của bạn đến Hub gần nhất, rồi tiếp tục đến Hub đích.
           </p>
         </div>
-        <Link className="button button-outline" to="/hubs">
+        <Link className="button button-soft-blue" to="/hubs">
           Về bản đồ Hub
         </Link>
       </div>

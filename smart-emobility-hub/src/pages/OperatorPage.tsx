@@ -42,9 +42,9 @@ export default function OperatorPage() {
 
       <div className="operator-kpis" aria-label="Chỉ số mạng lưới">
         <div><MapPin size={20} /><span>Tổng Hub</span><strong>{summaries.length}</strong></div>
-        <div><AlertTriangle size={20} /><span>Hub có cảnh báo</span><strong>{affected.length}</strong></div>
-        <div><Bike size={20} /><span>Xe khả dụng</span><strong>{availableVehicles}</strong></div>
-        <div><BatteryCharging size={20} /><span>Cổng sạc trống</span><strong>{freePorts}</strong></div>
+        <div><AlertTriangle size={20} /><span>Hub có cảnh báo</span><strong className="kpi-value-danger">{affected.length}</strong></div>
+        <div><Bike size={20} /><span>Xe khả dụng</span><strong className="kpi-value-success">{availableVehicles}</strong></div>
+        <div><BatteryCharging size={20} /><span>Cổng sạc trống</span><strong className="kpi-value-success">{freePorts}</strong></div>
       </div>
 
       <div className="operator-overview">

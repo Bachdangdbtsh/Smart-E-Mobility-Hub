@@ -70,7 +70,13 @@ export default function MyActivityPage() {
               active.map((item) => (
                 <article key={item.id} className="activity-card">
                   <div>
-                    <span className="rental-status">
+                    <span
+                      className={
+                        item.status === "COMPLETED"
+                          ? "rental-status rental-status-completed"
+                          : "rental-status"
+                      }
+                    >
                       {statusLabel[item.status]}
                     </span>
                     <h3>Phương tiện #{vehicleName(item.vehicleId)}</h3>
@@ -106,7 +112,13 @@ export default function MyActivityPage() {
               history.map((item) => (
                 <article key={item.id} className="activity-card">
                   <div>
-                    <span className="rental-status">
+                    <span
+                      className={
+                        item.status === "COMPLETED"
+                          ? "rental-status rental-status-completed"
+                          : "rental-status"
+                      }
+                    >
                       {statusLabel[item.status]}
                     </span>
                     <h3>Phương tiện #{vehicleName(item.vehicleId)}</h3>
