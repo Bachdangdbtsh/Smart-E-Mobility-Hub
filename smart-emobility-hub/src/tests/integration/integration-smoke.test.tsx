@@ -23,7 +23,7 @@ describe('login flow', () => {
     saveSession(createSession(demoUsers.find(user => user.role === 'OPERATOR')!, false));
     renderApp('/operator');
     expect(within(screen.getByRole('navigation', { name: 'Điều hướng chính' })).getByRole('link', { name: 'Mô phỏng kịch bản' })).toHaveAttribute('href', '/whatif');
-    expect(within(screen.getByRole('navigation', { name: 'Điều hướng chính' })).getByRole('link', { name: 'Quản lý Hub Network' }).querySelector('img')).toHaveAttribute('src', '/icons/management.png');
+    expect(within(screen.getByRole('navigation', { name: 'Điều hướng chính' })).getByRole('link', { name: 'Quản lý Hub Network' }).querySelector('img')).toHaveAttribute('src', '/icons/management.webp');
     expect(within(screen.getByRole('navigation', { name: 'Điều hướng chính' })).getByRole('link', { name: 'Trang chủ' }).querySelector('img')).toHaveAttribute('src', '/icons/home.png');
   });
 

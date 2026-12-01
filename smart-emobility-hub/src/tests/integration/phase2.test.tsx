@@ -20,10 +20,10 @@ function renderAt(path: string) {
 describe('Phase 2 screens', () => {
   it('keeps the animated Phase 1 home gallery and links to Hub discovery', () => {
     renderAt('/');
-    expect(screen.getByRole('heading', { name: /Di chuyển thông minh/ })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Xem ảnh 1: MobieBike' })).toHaveAttribute('aria-pressed', 'true');
-    fireEvent.click(screen.getByRole('button', { name: 'Xem ảnh 2: Xe điện chia sẻ' }));
-    expect(screen.getByRole('button', { name: 'Xem ảnh 2: Xe điện chia sẻ' })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByRole('heading', { name: /Di chuyển xanh/ })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Xem ảnh 1: Smart E - Mobility Hub' })).toHaveAttribute('aria-pressed', 'true');
+    fireEvent.click(screen.getByRole('button', { name: 'Xem ảnh 2: Người dùng hài lòng với chất lượng xe điện' }));
+    expect(screen.getByRole('button', { name: 'Xem ảnh 2: Người dùng hài lòng với chất lượng xe điện' })).toHaveAttribute('aria-pressed', 'true');
     expect(screen.getByRole('link', { name: 'Tìm Hub' })).toHaveAttribute('href', '/hubs');
   });
 
